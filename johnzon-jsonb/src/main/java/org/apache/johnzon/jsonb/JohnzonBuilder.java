@@ -37,6 +37,7 @@ import org.apache.johnzon.mapper.SerializeValueFilter;
 import org.apache.johnzon.mapper.access.AccessMode;
 import org.apache.johnzon.mapper.access.FieldAndMethodAccessMode;
 import org.apache.johnzon.mapper.access.MethodAccessMode;
+import org.apache.johnzon.mapper.converter.BigDecimalConverter;
 import org.apache.johnzon.mapper.converter.LocaleConverter;
 import org.apache.johnzon.mapper.internal.AdapterKey;
 
@@ -102,7 +103,6 @@ public class JohnzonBuilder implements JsonbBuilder {
         }
         final Supplier<JsonBuilderFactory> builderFactorySupplier = createJsonBuilderFactory();
         final Supplier<JsonParserFactory> parserFactoryProvider = createJsonParserFactory();
-
         if (config == null) {
             config = new JsonbConfig();
         }
@@ -111,8 +111,10 @@ public class JohnzonBuilder implements JsonbBuilder {
 
         // todo: global spec toggle to disable all these ones at once?
         builder.setUseBigDecimalForObjectNumbers(config.getProperty("johnzon.use-big-decimal-for-object").map(this::toBool).orElse(true));
-        builder.setMaxBigDecimalScale(config.getProperty("johnzon.max-big-decimal-scale").map(this::toInt).orElse(1000));
-
+        final int maxBigDecimalScale = config.getProperty("johnzon.max-big-decimal-scale").map(this::toInt).orElse(BigDecimalConverter.DEFAULT_MAX_SCALE);
+        builder.setMaxBigDecimalScale(maxBigDecimalScale);
+        config.getProperty("org.apache.johnzon.max-string-length").map(this::toInt).ifPresent(builder::setMaxSize);
+        builder.setMaxNumberLength(config.getProperty("org.apache.johnzon.max-number-length").map(this::toInt).orElse(BigDecimalConverter.DEFAULT_MAX_NUMBER_LENGTH));
         builder.setSupportEnumContainerDeserialization( // https://github.com/eclipse-ee4j/jakartaee-tck/issues/103
                 toBool(System.getProperty("johnzon.support-enum-container-deserialization", config.getProperty("johnzon.support-enum-container-deserialization")
                         .map(String::valueOf).orElse("true"))));
@@ -213,7 +215,7 @@ public class JohnzonBuilder implements JsonbBuilder {
                 .orElseGet(() -> newJsonbAccessMode(
                         propertyNamingStrategy, orderValue, visibilityStrategy,
                         namingStrategyValue, factory, builderFactorySupplier, parserFactoryProvider,
-                        isNillable));
+                        isNillable, maxBigDecimalScale));
         builder.setAccessMode(accessMode);
 
         config.getProperty("johnzon.snippetMaxLength")
@@ -396,7 +398,8 @@ public class JohnzonBuilder implements JsonbBuilder {
                                                final JohnzonAdapterFactory factory,
                                                final Supplier<JsonBuilderFactory> builderFactorySupplier,
                                                final Supplier<JsonParserFactory> parserFactoryProvider,
-                                               final boolean isNillable) {
+                                               final boolean isNillable,
+                                               final int maxBigDecimalScale) {
         final AccessMode delegateMode = config.getProperty("johnzon.accessModeDelegate")
                 .map(this::toAccessMode)
                 .orElseGet(() -> new FieldAndMethodAccessMode(true, true, false, false, true));
@@ -430,7 +433,7 @@ public class JohnzonBuilder implements JsonbBuilder {
                         .map(it -> Number.class.isInstance(it) ?
                                 Number.class.cast(it).intValue() :
                                 Integer.parseInt(it.toString()))
-                        .orElse(-1));
+                        .orElse(-1), maxBigDecimalScale);
     }
 
     private Optional<Boolean> ifSupportAllRecordAttributes() {
@@ -529,6 +532,7 @@ public class JohnzonBuilder implements JsonbBuilder {
         }
         config.getProperty("org.apache.johnzon.default-char-buffer").ifPresent(b -> map.put("org.apache.johnzon.default-char-buffer", b));
         config.getProperty("org.apache.johnzon.max-string-length").ifPresent(b -> map.put("org.apache.johnzon.max-string-length", b));
+        config.getProperty("org.apache.johnzon.max-number-length").ifPresent(b -> map.put("org.apache.johnzon.max-number-length", b));
         config.getProperty("org.apache.johnzon.supports-comments").ifPresent(b -> map.put("org.apache.johnzon.supports-comments", b));
         config.getProperty("org.apache.johnzon.buffer-strategy").ifPresent(b -> map.put("org.apache.johnzon.buffer-strategy", b));
         return map;

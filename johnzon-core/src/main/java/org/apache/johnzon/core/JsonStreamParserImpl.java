@@ -63,8 +63,11 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
     private final BufferStrategy.BufferProvider<char[]> bufferProvider;
     private final BufferStrategy.BufferProvider<char[]> valueProvider;
 
-    //max length for strings and numbers (max count of characters)
+    //max length for strings (max count of characters)
     private final int maxValueLength;
+
+    //maximum number of characters in a numeric value
+    private final int maxNumberLength;
 
     //we use a byte here, because comparing bytes
     //is more efficient than comparing enums
@@ -76,6 +79,8 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
     private char[] fallBackCopyBuffer;
     private boolean releaseFallBackCopyBuffer = true;
     private int fallBackCopyBufferLength;
+    private boolean readingString;
+    private int copiedValueLength;
     // when boundaries of fallBackCopyBuffer have been reached
     private List<Buffer> previousFallBackCopyBuffers;
 
@@ -134,7 +139,14 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
                                 final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
                                 final boolean autoAdjust, final JsonProviderImpl provider) {
 
-        this(inputStream, null, null, maxStringLength, bufferProvider, valueBuffer, autoAdjust, provider);
+        this(inputStream, maxStringLength, JsonParserFactoryImpl.DEFAULT_MAX_NUMBER_LENGTH, bufferProvider, valueBuffer, autoAdjust, provider);
+    }
+
+    public JsonStreamParserImpl(final InputStream inputStream, final int maxStringLength, final int maxNumberLength,
+                                final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
+                                final boolean autoAdjust, final JsonProviderImpl provider) {
+
+        this(inputStream, null, null, maxStringLength, maxNumberLength, bufferProvider, valueBuffer, autoAdjust, provider);
     }
 
     //use charset provided
@@ -142,22 +154,37 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
                                 final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
                                 final boolean autoAdjust, final JsonProviderImpl provider) {
 
-        this(inputStream, null, encoding, maxStringLength, bufferProvider, valueBuffer, autoAdjust, provider);
+        this(inputStream, encoding, maxStringLength, JsonParserFactoryImpl.DEFAULT_MAX_NUMBER_LENGTH, bufferProvider, valueBuffer, autoAdjust, provider);
+    }
+
+    public JsonStreamParserImpl(final InputStream inputStream, final Charset encoding, final int maxStringLength, final int maxNumberLength,
+                                final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
+                                final boolean autoAdjust, final JsonProviderImpl provider) {
+
+        this(inputStream, null, encoding, maxStringLength, maxNumberLength, bufferProvider, valueBuffer, autoAdjust, provider);
     }
 
     public JsonStreamParserImpl(final Reader reader, final int maxStringLength, final BufferStrategy.BufferProvider<char[]> bufferProvider,
                                 final BufferStrategy.BufferProvider<char[]> valueBuffer, final boolean autoAdjust, final JsonProviderImpl provider) {
 
-        this(null, reader, null, maxStringLength, bufferProvider, valueBuffer, autoAdjust, provider);
+        this(reader, maxStringLength, JsonParserFactoryImpl.DEFAULT_MAX_NUMBER_LENGTH, bufferProvider, valueBuffer, autoAdjust, provider);
+    }
+
+    public JsonStreamParserImpl(final Reader reader, final int maxStringLength, final int maxNumberLength,
+                                final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
+                                final boolean autoAdjust, final JsonProviderImpl provider) {
+
+        this(null, reader, null, maxStringLength, maxNumberLength, bufferProvider, valueBuffer, autoAdjust, provider);
     }
 
     private JsonStreamParserImpl(final InputStream inputStream, final Reader reader, final Charset encoding, final int maxStringLength,
-                                 final BufferStrategy.BufferProvider<char[]> bufferProvider, final BufferStrategy.BufferProvider<char[]> valueBuffer,
-                                 final boolean autoAdjust, final JsonProviderImpl provider) {
+                                 final int maxNumberLength, final BufferStrategy.BufferProvider<char[]> bufferProvider,
+                                 final BufferStrategy.BufferProvider<char[]> valueBuffer, final boolean autoAdjust, final JsonProviderImpl provider) {
 
         super(provider);
         this.autoAdjust = autoAdjust;
         this.maxValueLength = maxStringLength <= 0 ? 8192 : maxStringLength;
+        this.maxNumberLength = maxNumberLength;
         this.fallBackCopyBuffer = valueBuffer.newBuffer();
         this.buffer = bufferProvider.newBuffer();
         this.bufferProvider = bufferProvider;
@@ -178,10 +205,14 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
 
     //append a single char to the value buffer
     private void appendToCopyBuffer(final char c) {
-        if (fallBackCopyBufferLength >= fallBackCopyBuffer.length - 1) {
+        if (copiedValueLength >= maxValueLength) {
+            throw tmc();
+        }
+        if (fallBackCopyBufferLength >= fallBackCopyBuffer.length) {
             createNewFallBackCopyBuffer();
         }
         fallBackCopyBuffer[fallBackCopyBufferLength++] = c;
+        copiedValueLength++;
     }
 
     //copy content between "start" and "end" from buffer to value buffer 
@@ -189,16 +220,21 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
         final int length = endOfValueInBuffer - startOfValueInBuffer;
         if (length > 0) {
 
-            if (length > maxValueLength) {
-                throw tmc();
+            if (readingString) {
+                if (copiedValueLength > maxValueLength - length) {
+                    throw tmc();
+                }
+            } else if (copiedValueLength > maxNumberLength - length) {
+                throw tmn();
             }
 
-            if (fallBackCopyBufferLength >= fallBackCopyBuffer.length - length) { // not good at runtime but handled
+            if (fallBackCopyBufferLength > fallBackCopyBuffer.length - length) { // not good at runtime but handled
                 createNewFallBackCopyBuffer();
             }
 
             System.arraycopy(buffer, startOfValueInBuffer, fallBackCopyBuffer, fallBackCopyBufferLength, length);
             fallBackCopyBufferLength += length;
+            copiedValueLength += length;
         }
 
         startOfValueInBuffer = endOfValueInBuffer = -1;
@@ -359,7 +395,7 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
     //returns the first non whitespace character
     protected final char readNextNonWhitespaceChar(char c) {
 
-        int dosCount = 0;
+        int whitespaceLength = 0;
 
         while (c == SPACE || c == TAB || c == CR || c == EOL) {
 
@@ -368,11 +404,10 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
                 lastLineBreakPosition = pastBufferReadCount + bufferPos;
             }
 
-            //prevent DOS (denial of service) attack
-            if (dosCount >= maxValueLength) {
+            if (whitespaceLength >= maxValueLength) {
                 throw tmc();
             }
-            dosCount++;
+            whitespaceLength++;
 
             //read next character
             c = readNextChar();
@@ -624,6 +659,8 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
     //if string contains escape chars and/or cross buffer boundary then copy in the value buffer
     //if not then denote string start and end in startOfValueInBuffer and endOfValueInBuffer and read directly from buffer
     private void readString() {
+        readingString = true;
+        copiedValueLength = 0;
 
         do {
             char n = readNextChar();
@@ -758,6 +795,8 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
     //if a number cross buffer boundary then copy in the value buffer
     //if not then denote string start and end in startOfValueInBuffer and endOfValueInBuffer and read directly from buffer
     private void readNumber() {
+        readingString = false;
+        copiedValueLength = 0;
 
         char c = buffer[bufferPos];
 
@@ -820,7 +859,7 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
             }
 
             while (isAsciiDigit(y = readNextChar())) {
-                //no-op
+                //read fast
             }
 
         }
@@ -833,6 +872,9 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
 
             //['-', DIGIT]
             if (isCurrentNumberIntegral && c == MINUS && cumulatedDigitValue >= 48 && cumulatedDigitValue <= 57) {
+                if (maxNumberLength < 2) {
+                    throw tmn();
+                }
 
                 currentIntegralNumber = -(cumulatedDigitValue - 48); //optimize -0 till -9
                 return;
@@ -847,13 +889,11 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
 
             if (fallBackCopyBufferLength > 0) {
 
-                //we crossed a buffer boundary, use value buffer
+                //we crossed a buffer boundary, use value buffer, length is checked while copying
                 copyCurrentValue();
 
-            } else {
-                if ((endOfValueInBuffer - startOfValueInBuffer) >= maxValueLength) {
-                    throw tmc();
-                }
+            } else if (endOfValueInBuffer - startOfValueInBuffer > maxNumberLength) {
+                throw tmn();
             }
 
             return;
@@ -1028,13 +1068,14 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
             //        } else if (currentBigDecimalNumber != null) {
             //            return currentBigDecimalNumber;
         } else if (isCurrentNumberIntegral && currentIntegralNumber != Integer.MIN_VALUE) {
-            return new BigDecimal(currentIntegralNumber);
+            return checkBigDecimalScale(new BigDecimal(currentIntegralNumber));
         }
 
         combinePreviousFallbackBuffersToCurrent();
         //if there a content in the value buffer read from them, if not use main buffer
-        return (/*currentBigDecimalNumber = */fallBackCopyBufferLength > 0 ? new BigDecimal(fallBackCopyBuffer, 0,
-                fallBackCopyBufferLength) : new BigDecimal(buffer, startOfValueInBuffer, (endOfValueInBuffer - startOfValueInBuffer)));
+        final BigDecimal value = fallBackCopyBufferLength > 0 ? new BigDecimal(fallBackCopyBuffer, 0,
+                fallBackCopyBufferLength) : new BigDecimal(buffer, startOfValueInBuffer, (endOfValueInBuffer - startOfValueInBuffer));
+        return checkBigDecimalScale(value);
     }
 
     @Override
@@ -1116,6 +1157,13 @@ public class JsonStreamParserImpl extends JohnzonJsonParserImpl implements JsonC
         final JsonLocation location = createLocation();
         return new JsonParsingException("Too many characters. Maximum string/number length of " + maxValueLength + " exceeded on "
                 + location + ". Maybe increase org.apache.johnzon.max-string-length in jsonp factory properties or system properties.", location);
+    }
+
+    private JsonParsingException tmn() {
+        final JsonLocation location = createLocation();
+        return new JsonParsingException("Too many characters. Maximum number length of " + maxNumberLength + " exceeded on "
+                + location + ". Maybe increase " + JsonParserFactoryImpl.MAX_NUMBER_LENGTH + " in jsonp factory properties or system properties.",
+                location);
     }
 
     private JsonParsingException uexio(final IOException e) {

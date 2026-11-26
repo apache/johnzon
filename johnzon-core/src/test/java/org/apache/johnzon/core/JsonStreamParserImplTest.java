@@ -22,24 +22,65 @@ import jakarta.json.Json;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonReaderFactory;
 import jakarta.json.spi.JsonProvider;
+import jakarta.json.stream.JsonParsingException;
 import org.junit.Ignore;
 import org.junit.Test;
 
 import jakarta.json.stream.JsonParser;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static java.util.Arrays.asList;
 import static java.util.Collections.emptyMap;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JsonStreamParserImplTest {
+    @Test
+    public void getBigDecimalChecksDefaultScale() {
+        final JsonProviderImpl provider = new JsonProviderImpl();
+        assertEquals(new BigDecimal("1e1000"), parseBigDecimal(provider, "1e1000"));
+        assertThrows(ArithmeticException.class, () -> parseBigDecimal(provider, "1e1001"));
+        assertThrows(ArithmeticException.class, () -> parseBigDecimal(provider, "1e-1001"));
+    }
+
+    @Test
+    public void getBigDecimalChecksConfiguredScale() {
+        final JsonProviderImpl provider = new JsonProviderImpl();
+        provider.setMaxBigDecimalScale(2);
+        assertEquals(new BigDecimal("1e2"), parseBigDecimal(provider, "1e2"));
+        assertEquals(new BigDecimal("1e-2"), parseBigDecimal(provider, "1e-2"));
+        assertThrows(ArithmeticException.class, () -> parseBigDecimal(provider, "1e3"));
+        assertThrows(ArithmeticException.class, () -> parseBigDecimal(provider, "1e-3"));
+    }
+
+    @Test
+    public void getValueChecksScale() {
+        final JsonProviderImpl provider = new JsonProviderImpl();
+        provider.setMaxBigDecimalScale(2);
+        try (JohnzonJsonParser parser = (JohnzonJsonParser) provider.createParser(new StringReader("[1e3]"))) {
+            assertEquals(JsonParser.Event.START_ARRAY, parser.next());
+            assertEquals(JsonParser.Event.VALUE_NUMBER, parser.next());
+            assertThrows(ArithmeticException.class, parser::getInt);
+            assertThrows(ArithmeticException.class, parser::getLong);
+            assertThrows(ArithmeticException.class, parser::getBigDecimal);
+            assertThrows(ArithmeticException.class, parser::getValue);
+        }
+    }
+
+    private BigDecimal parseBigDecimal(final JsonProviderImpl provider, final String value) {
+        try (JsonParser parser = provider.createParser(new StringReader("[" + value + "]"))) {
+            assertEquals(JsonParser.Event.START_ARRAY, parser.next());
+            assertEquals(JsonParser.Event.VALUE_NUMBER, parser.next());
+            return parser.getBigDecimal();
+        }
+    }
+
     @Test
     public void testSpecCurrentEvent() {
         String json = "{}";
@@ -72,7 +113,7 @@ public class JsonStreamParserImplTest {
     }
 
     @Test
-    public void ensureNoArrayBoundErrorWhenOverflow() throws IOException {
+    public void stringAcrossBuffersExceedsLimit() {
         final String json = new JsonObjectBuilderImpl(
             emptyMap(),
             BufferStrategyFactory.valueOf("QUEUE").newCharProvider(100),
@@ -86,21 +127,14 @@ public class JsonStreamParserImplTest {
                 BufferStrategyFactory.valueOf("QUEUE").newCharProvider(10),
                 BufferStrategyFactory.valueOf("QUEUE").newCharProvider(10),
                 true, (JsonProviderImpl) JsonProviderImpl.provider());
-        final List<String> events = new ArrayList<>();
-        while (parser.hasNext()) {
-            final JsonParser.Event event = parser.next();
-            events.add(event.name());
-            switch (event) {
-                case VALUE_STRING:
-                    events.add(parser.getString());
-                    break;
-                default:
-            }
+        try (JsonParser parsed = parser) {
+            final JsonParsingException error = assertThrows(JsonParsingException.class, () -> {
+                while (parsed.hasNext()) {
+                    parsed.next();
+                }
+            });
+            assertTrue(error.getMessage().contains("Maximum string/number length"));
         }
-        parser.close();
-        assertEquals(
-                asList("START_OBJECT", "KEY_NAME", "VALUE_STRING", "{\"foo\":\"barbar\\barbarbar\"}", "END_OBJECT"),
-                events);
     }
 
     @Test
@@ -127,7 +161,8 @@ public class JsonStreamParserImplTest {
         String json = "{\"data\":\"" + "a".repeat(JsonParserFactoryImpl.DEFAULT_MAX_STRING_LENGTH * 2) + "\"}";
 
         JsonReaderFactory readerFactory = JsonProvider.provider().createReaderFactory(Map.of(
-                JsonParserFactoryImpl.BUFFER_STRATEGY, TrackingBufferStrategy.class.getName()));
+                JsonParserFactoryImpl.BUFFER_STRATEGY, TrackingBufferStrategy.class.getName(),
+                JsonParserFactoryImpl.MAX_STRING_LENGTH, JsonParserFactoryImpl.DEFAULT_MAX_STRING_LENGTH * 3));
 
         try (JsonReader reader = readerFactory.createReader(new StringReader(json))) {
             reader.readObject();

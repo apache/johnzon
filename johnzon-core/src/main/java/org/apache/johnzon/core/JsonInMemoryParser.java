@@ -310,7 +310,7 @@ class JsonInMemoryParser extends JohnzonJsonParserImpl {
         if (currentEvent != Event.VALUE_NUMBER) {
             throw new IllegalStateException("getBigDecimal is for numbers");
         }
-        return JsonNumber.class.cast(currentValue).bigDecimalValue();
+        return checkBigDecimalScale(JsonNumber.class.cast(currentValue).bigDecimalValue());
     }
 
     @Override

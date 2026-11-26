@@ -17,6 +17,7 @@
 package org.apache.johnzon.core;
 
 
+import java.math.BigDecimal;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.Map;
@@ -56,6 +57,10 @@ public abstract class JohnzonJsonParserImpl implements JohnzonJsonParser {
         this.provider = provider;
     }
 
+    protected final BigDecimal checkBigDecimalScale(final BigDecimal value) {
+        provider.checkBigDecimalScale(value);
+        return value;
+    }
 
     @Override
     public Event next() {
