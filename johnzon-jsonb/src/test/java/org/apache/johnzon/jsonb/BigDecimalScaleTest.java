@@ -20,6 +20,8 @@ package org.apache.johnzon.jsonb;
 
 import org.apache.johnzon.core.JsonProviderImpl;
 import org.apache.johnzon.jsonb.api.experimental.JsonbExtension;
+import org.apache.johnzon.mapper.JohnzonIgnore;
+import org.apache.johnzon.mapper.JohnzonRecord;
 import org.junit.Test;
 
 import jakarta.json.JsonNumber;
@@ -115,6 +117,38 @@ public class BigDecimalScaleTest {
         }
     }
 
+    @Test
+    public void configuredScaleLimitWithVersionedProperties() throws Exception {
+        for (final int version : new int[]{0, 2}) {
+            try (final Jsonb jsonb = JsonbBuilder.create(new JsonbConfig()
+                    .setProperty("johnzon.version", version)
+                    .setProperty("johnzon.max-big-decimal-scale", 3))) {
+                final VersionedFormattedHolder holder = new VersionedFormattedHolder();
+                holder.value = new BigDecimal("1e3");
+                assertEquals(version == 0 ? "{\"value\":\"1000\"}" :
+                        "{\"extra\":\"visible\",\"value\":\"1000\"}", jsonb.toJson(holder));
+
+                holder.value = new BigDecimal("1e4");
+                assertScaleRejected(() -> jsonb.toJson(holder));
+            }
+        }
+    }
+
+    @Test
+    public void configuredScaleLimitWithRecordMethodExclusions() throws Exception {
+        try (final Jsonb jsonb = JsonbBuilder.create(new JsonbConfig()
+                .setProperty("johnzon.accessMode.supportAllRecordAttributes", true)
+                .setProperty("johnzon.accessMode.excludedMethods", "extra")
+                .setProperty("johnzon.max-big-decimal-scale", 3))) {
+            final FormattedRecord holder = new FormattedRecord();
+            holder.value = new BigDecimal("1e3");
+            assertEquals("{\"value\":\"1000\"}", jsonb.toJson(holder));
+
+            holder.value = new BigDecimal("1e4");
+            assertScaleRejected(() -> jsonb.toJson(holder));
+        }
+    }
+
     private static void assertScaleRejected(final Jsonb jsonb, final String json) {
         try {
             jsonb.fromJson(json, Holder.class);
@@ -150,5 +184,33 @@ public class BigDecimalScaleTest {
     public static class FormattedHolder {
         @JsonbNumberFormat("0")
         public BigDecimal value;
+    }
+
+    public static class VersionedFormattedHolder {
+        private BigDecimal value;
+
+        @JsonbNumberFormat("0")
+        public BigDecimal getValue() {
+            return value;
+        }
+
+        @JohnzonIgnore(minVersion = 2)
+        public String getExtra() {
+            return "visible";
+        }
+    }
+
+    @JohnzonRecord
+    public static class FormattedRecord {
+        private BigDecimal value;
+
+        @JsonbNumberFormat("0")
+        public BigDecimal value() {
+            return value;
+        }
+
+        public String extra() {
+            return "excluded";
+        }
     }
 }
