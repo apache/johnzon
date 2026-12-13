@@ -1,4 +1,4 @@
-<#--
+{{!--
   Licensed to the Apache Software Foundation (ASF) under one
   or more contributor license agreements.  See the NOTICE file
   distributed with this work for additional information
@@ -15,13 +15,9 @@
   KIND, either express or implied.  See the License for the
   specific language governing permissions and limitations
   under the License.
--->
-<article class="prose page-single container">
-  <h1>Page not found</h1>
-  <p>Check the address or try one of these pages.</p>
-  <ul>
-    <li><a href="${root}/">Home</a></li>
-    <li><a href="${root}/docs/">Documentation</a></li>
-    <li><a href="${root}/download/">Download</a></li>
-  </ul>
-</article>
+--}}
+<ul>
+  {{#each sections}}
+  <li class="level-{{level}}"><a href="#{{id}}">{{{title}}}</a></li>
+  {{/each}}
+</ul>

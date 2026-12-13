@@ -1,4 +1,4 @@
-<#--
+{{!--
   Licensed to the Apache Software Foundation (ASF) under one
   or more contributor license agreements.  See the NOTICE file
   distributed with this work for additional information
@@ -15,17 +15,11 @@
   KIND, either express or implied.  See the License for the
   specific language governing permissions and limitations
   under the License.
--->
-<ul class="modules">
-  <#list guides as id, path>
-    <#if id != "guide">
-      <#assign guide = pagesByUri[path]>
-      <li><a href="${root}/${path}">
-        <strong><@icon id/> ${guide.title?html}</strong>
-        <span>${guide.description?html}</span>
-        <code><#if id == "extras">Multiple artifacts<#else>johnzon-${id}</#if></code>
-        <@icon "arrow"/>
-      </a></li>
-    </#if>
-  </#list>
-</ul>
+--}}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{siteUrl}}</loc></url>
+  {{#each pages}}
+  <url><loc>{{../siteUrl}}{{uri}}</loc></url>
+  {{/each}}
+</urlset>

@@ -1,4 +1,4 @@
-<#--
+{{!--
   Licensed to the Apache Software Foundation (ASF) under one
   or more contributor license agreements.  See the NOTICE file
   distributed with this work for additional information
@@ -15,19 +15,14 @@
   KIND, either express or implied.  See the License for the
   specific language governing permissions and limitations
   under the License.
--->
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Apache Johnzon</title>
-  <#if root?has_content>
-  <meta name="robots" content="noindex">
-  </#if>
-  <meta http-equiv="refresh" content="0;url=${destination}">
-</head>
-<body>
-  <a href="${destination}">Continue to Apache Johnzon</a>
-  <script>location.replace("${destination}"<#if !destination?contains("#")> + location.hash</#if>);</script>
-</body>
-</html>
+--}}
+<ul class="modules">
+  {{#each modules}}
+  <li><a href="{{../root}}/{{uri}}">
+    <strong>{{> icon name=id}} {{title}}</strong>
+    <span>{{description}}</span>
+    <code>{{#if artifact}}{{artifact}}{{else}}Multiple artifacts{{/if}}</code>
+    {{> icon name="arrow"}}
+  </a></li>
+  {{/each}}
+</ul>

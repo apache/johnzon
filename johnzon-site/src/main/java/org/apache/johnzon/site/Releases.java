@@ -71,8 +71,19 @@ final class Releases {
         return Map.of("release", current, "legacy", legacy);
     }
 
+    private static List<String> archives(final String version) {
+        return List.of("apache-johnzon-" + version + "-bin.zip", "johnzon-" + version + "-source-release.zip");
+    }
+
+    static List<Map<String, String>> downloads(final String version) {
+        final String directory = "johnzon-" + version + "/";
+        return archives(version).stream().map(name -> Map.of("name", name,
+                "download", "https://www.apache.org/dyn/closer.lua/johnzon/" + directory + name,
+                "url", DOWNLOADS + directory + name)).toList();
+    }
+
     static void verifyFiles(final String version, final String files) throws IOException {
-        for (final String name : List.of("apache-johnzon-" + version + "-bin.zip", "johnzon-" + version + "-source-release.zip")) {
+        for (final String name : archives(version)) {
             for (final String suffix : List.of("", ".asc", ".sha512")) {
                 if (!files.contains("href=\"" + name + suffix + "\"")) {
                     throw new IOException("Missing Apache download: " + name + suffix);

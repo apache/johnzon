@@ -41,7 +41,11 @@ and contacts Apache Downloads. Maven skips install and deploy for this module.
 * Write guides in `src/main/site/content/`. The path `docs/core.adoc` becomes
   `/docs/core/`. Use stable heading IDs for bookmarks and
   `link:{root}/docs/core/[Core]` for local links.
-* Edit shared FreeMarker templates in `src/main/site/templates/`.
+* Edit the Fusion Handlebars templates in `src/main/site/templates/`.
+  Use `{{name}}` for escaped values and `{{> name}}` to include another template.
+  Reserve triple braces for HTML rendered by the site generator.
+  `SiteTemplates` prepares the page data and navigation. Missing values render
+  as empty strings, so cover new fields in `SiteGeneratorTest`.
   The homepage and getting started guide share the installation examples.
   `BindingExamples` runs the four JSON-B configurations with the reactor’s
   Johnzon implementation.
@@ -119,7 +123,7 @@ installation is needed.
   `vendor/dm-sans/LICENSE`.
 * [PrismJS](https://www.npmjs.com/package/prismjs) retains the MIT license
   in `vendor/prism/LICENSE`. When adding a language, include its component in
-  `pom.xml` and load it after its dependencies in `templates/layout.ftl`.
+  `pom.xml` and load it after its dependencies in `templates/layout.hbs`.
 * The unmodified black [GitHub Invertocat](https://brand.github.com/foundations/logo)
   links to the project repository. GitHub owns the mark.
 

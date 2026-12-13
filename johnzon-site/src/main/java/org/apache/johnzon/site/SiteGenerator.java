@@ -19,7 +19,6 @@
 package org.apache.johnzon.site;
 
 import java.io.IOException;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -33,17 +32,13 @@ import java.util.stream.Stream;
 import jakarta.json.Json;
 import jakarta.json.JsonArrayBuilder;
 
-import freemarker.template.Configuration;
-import freemarker.template.Template;
-import freemarker.template.TemplateException;
-import freemarker.template.TemplateExceptionHandler;
 import io.yupiik.asciidoc.parser.Parser;
 import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 
 public final class SiteGenerator {
-    private static final String SITE_URL = "https://johnzon.apache.org/";
+    static final String SITE_URL = "https://johnzon.apache.org/";
     private static final Map<String, String> REDIRECTS = Map.of(
             "download.html", "download/",
             "security.html", "security/",
@@ -72,12 +67,6 @@ public final class SiteGenerator {
             throw new IllegalArgumentException("Expected a site path such as /preview/");
         }
         final String javadoc = api.startsWith("/") ? root + api : api;
-        final Configuration engine = new Configuration(Configuration.VERSION_2_3_34);
-        engine.setDirectoryForTemplateLoading(source.resolve("templates").toFile());
-        engine.setDefaultEncoding("UTF-8");
-        engine.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
-        final Template layout = engine.getTemplate("layout.ftl");
-
         final Path content = source.resolve("content");
         final Map<String, Map<String, Object>> pages = new LinkedHashMap<>();
         final JsonArrayBuilder index = Json.createArrayBuilder();
@@ -106,31 +95,22 @@ public final class SiteGenerator {
             }
         }
 
-        final Map<String, Object> model = new LinkedHashMap<>();
-        model.put("pagesByUri", pages);
-        model.put("root", root);
-        model.put("siteUrl", SITE_URL);
-        model.put("javadoc", javadoc);
-        model.put("examples", BindingExamples.render());
-        model.put("config", config);
+        final SiteTemplates templates = new SiteTemplates(source.resolve("templates"), pages, config, root, javadoc);
         copyAssets(source.resolve("assets"), output);
         if (root.isEmpty()) {
-            try (Writer out = Files.newBufferedWriter(output.resolve("sitemap.xml"))) {
-                engine.getTemplate("sitemap.ftl").process(model, out);
-            }
+            Files.writeString(output.resolve("sitemap.xml"), templates.render("sitemap", Map.of("pages", pages.values(), "siteUrl", SITE_URL)));
             Files.writeString(output.resolve("robots.txt"), "Sitemap: " + SITE_URL + "sitemap.xml\n");
         }
-        final Template redirect = engine.getTemplate("redirect.ftl");
         for (final Map.Entry<String, String> alias : REDIRECTS.entrySet()) {
-            try (Writer out = Files.newBufferedWriter(output.resolve(alias.getKey()))) {
-                redirect.process(Map.of("destination", alias.getValue(), "root", root), out);
-            }
+            final String destination = alias.getValue();
+            Files.writeString(output.resolve(alias.getKey()), templates.render("redirect",
+                    Map.of("destination", destination, "root", root, "keepHash", !destination.contains("#"))));
         }
-        render(layout, model, "index.ftl", output.resolve("index.html"));
-        render(layout, model, "error404.ftl", output.resolve("404.html"));
-        for (final Map.Entry<String, Map<String, Object>> page : pages.entrySet()) {
-            model.put("content", page.getValue());
-            render(layout, model, "page.ftl", output.resolve(page.getKey()).resolve("index.html"));
+        Files.writeString(output.resolve("index.html"), templates.page(""));
+        Files.writeString(output.resolve("404.html"), templates.page("404.html"));
+        for (final String uri : pages.keySet()) {
+            final Path directory = Files.createDirectories(output.resolve(uri));
+            Files.writeString(directory.resolve("index.html"), templates.page(uri));
         }
         Files.writeString(output.resolve("search.json"), index.build().toString());
     }
@@ -162,15 +142,6 @@ public final class SiteGenerator {
     private static void addEntry(final JsonArrayBuilder index, final String title, final String url, final StringBuilder text) {
         index.add(Json.createObjectBuilder().add("title", title)
                 .add("text", text.toString().replaceAll("\\s+", " ").trim()).add("url", url));
-    }
-
-    private static void render(final Template layout, final Map<String, Object> model, final String template, final Path file)
-            throws IOException, TemplateException {
-        model.put("template", template);
-        Files.createDirectories(file.getParent());
-        try (Writer out = Files.newBufferedWriter(file)) {
-            layout.process(model, out);
-        }
     }
 
     private static void copyAssets(final Path assets, final Path output) throws IOException {

@@ -229,6 +229,41 @@ class SiteGeneratorTest {
     }
 
     @Test
+    void installationExamplesMatchTheCopyButtonsAndGuides() {
+        final Document home = pages.get(output.resolve("index.html"));
+        final Document setup = pages.get(output.resolve("docs/index.html"));
+        assertEquals(6, home.select(".examples pre code").size());
+        assertEquals(home.select(".examples").html(), setup.select(".examples").html());
+        for (final String api : List.of("jsonb", "core")) {
+            final Document guide = pages.get(output.resolve("docs/" + api + "/index.html"));
+            final String snippet = guide.selectFirst(".artifact-line button").attr("data-copy");
+            assertTrue(snippet.contains("<artifactId>johnzon-" + api + "</artifactId>"));
+            assertTrue(snippet.contains("<version>2.10.0</version>"));
+            final Element maven = home.selectFirst("[data-api=" + api + "] .language-xml");
+            assertTrue(maven.children().isEmpty());
+            assertTrue(maven.wholeText().startsWith(snippet));
+            final String gradle = home.selectFirst("[data-api=" + api + "] .language-kotlin").wholeText();
+            assertTrue(gradle.contains("org.apache.johnzon:johnzon-" + api + ":2.10.0"));
+            assertTrue(gradle.contains("jakarta.json:jakarta.json-api:2.1.3"));
+            assertEquals("jsonb".equals(api), gradle.contains("jakarta.json.bind:jakarta.json.bind-api:3.0.1"));
+        }
+    }
+
+    @Test
+    void bothReleasesLinkToArchivesAndVerificationFiles() {
+        final Document page = pages.get(output.resolve("download/index.html"));
+        final List<String> links = page.select("article a").eachAttr("href");
+        for (final String version : List.of("2.10.0", "1.3.2")) {
+            for (final String file : List.of("apache-johnzon-" + version + "-bin.zip", "johnzon-" + version + "-source-release.zip")) {
+                final String path = "johnzon/johnzon-" + version + "/" + file;
+                assertTrue(links.contains("https://www.apache.org/dyn/closer.lua/" + path));
+                assertTrue(links.contains("https://downloads.apache.org/" + path + ".sha512"));
+                assertTrue(links.contains("https://downloads.apache.org/" + path + ".asc"));
+            }
+        }
+    }
+
+    @Test
     void examplesMatchTheSelectedJsonbOptions() {
         final Document home = pages.get(output.resolve("index.html"));
         assertTrue(home.selectFirst("a.release").text().contains("2.10.0"));

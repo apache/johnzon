@@ -60,9 +60,9 @@
       <version>1.3.1</version>
     </dependency>
     <dependency>
-      <groupId>org.freemarker</groupId>
-      <artifactId>freemarker</artifactId>
-      <version>2.3.34</version>
+      <groupId>io.yupiik.fusion</groupId>
+      <artifactId>fusion-handlebars</artifactId>
+      <version>1.3.0</version>
     </dependency>
     <dependency>
       <groupId>org.jsoup</groupId>

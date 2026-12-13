@@ -18,7 +18,8 @@
  */
 package org.apache.johnzon.site;
 
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.json.bind.JsonbBuilder;
@@ -31,17 +32,19 @@ final class BindingExamples {
         // Utility class
     }
 
-    static Map<String, String> render() throws Exception {
-        final Map<String, String> outputs = new LinkedHashMap<>();
+    static List<Map<String, Object>> render() throws Exception {
+        final List<Map<String, Object>> outputs = new ArrayList<>();
         for (final boolean snake : new boolean[]{true, false}) {
             for (final boolean nulls : new boolean[]{false, true}) {
+                final String strategy = snake ? PropertyNamingStrategy.LOWER_CASE_WITH_UNDERSCORES : PropertyNamingStrategy.IDENTITY;
                 final JsonbConfig config = new JsonbConfig()
                         .withFormatting(true)
                         .withPropertyOrderStrategy(PropertyOrderStrategy.LEXICOGRAPHICAL)
                         .withNullValues(nulls)
-                        .withPropertyNamingStrategy(snake ? PropertyNamingStrategy.LOWER_CASE_WITH_UNDERSCORES : PropertyNamingStrategy.IDENTITY);
+                        .withPropertyNamingStrategy(strategy);
                 try (var jsonb = JsonbBuilder.create(config)) {
-                    outputs.put(snake + "-" + nulls, jsonb.toJson(new Book()));
+                    outputs.add(Map.of("options", snake + "-" + nulls, "active", snake && !nulls,
+                            "nulls", nulls, "strategy", strategy, "json", jsonb.toJson(new Book())));
                 }
             }
         }

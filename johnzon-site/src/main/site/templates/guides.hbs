@@ -1,4 +1,4 @@
-<#--
+{{!--
   Licensed to the Apache Software Foundation (ASF) under one
   or more contributor license agreements.  See the NOTICE file
   distributed with this work for additional information
@@ -15,19 +15,10 @@
   KIND, either express or implied.  See the License for the
   specific language governing permissions and limitations
   under the License.
--->
-<fieldset class="selector">
-  <legend class="sr-only">Jakarta API</legend>
-  <label>
-    <input type="radio" name="api" value="jsonb" checked>
-    <@icon "jsonb"/>
-    <span><strong>JSON Binding (JSON-B)</strong>Map Java objects to and from JSON.</span>
-    <@icon "arrow"/>
-  </label>
-  <label>
-    <input type="radio" name="api" value="core">
-    <@icon "core"/>
-    <span><strong>JSON Processing (JSON-P)</strong>Read JSON as a stream or a tree.</span>
-    <@icon "arrow"/>
-  </label>
-</fieldset>
+--}}
+<ul>
+  {{#each guides}}
+  <li><a href="{{../root}}/{{uri}}"{{#if current}} aria-current="page"{{/if}}>{{> icon name=id}} {{title}}</a></li>
+  {{/each}}
+  <li class="docs-nav-ext"><a href="{{javadoc}}">Javadoc {{> icon name="external"}}</a></li>
+</ul>
