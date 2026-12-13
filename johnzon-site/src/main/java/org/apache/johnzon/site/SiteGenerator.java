@@ -22,9 +22,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -34,8 +32,6 @@ import jakarta.json.JsonArrayBuilder;
 
 import io.yupiik.asciidoc.parser.Parser;
 import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Element;
 
 public final class SiteGenerator {
     static final String SITE_URL = "https://johnzon.apache.org/";
@@ -71,6 +67,7 @@ public final class SiteGenerator {
         final Map<String, Map<String, Object>> pages = new LinkedHashMap<>();
         final JsonArrayBuilder index = Json.createArrayBuilder();
         final Map<String, String> attributes = Map.of("root", root, "javadoc", javadoc,
+                "release", config.get("release"), "jsonp-version", config.get("jsonp"), "jsonb-version", config.get("jsonb"),
                 "idprefix", "", "idseparator", "-", "noheader", "true");
         final Parser parser = new Parser(new Parser.Configuration().setGlobalAttributes(attributes));
         final Parser.ParserContext context = new Parser.ParserContext((ref, encoding) -> Optional.empty());
@@ -79,19 +76,16 @@ public final class SiteGenerator {
         try (Stream<Path> paths = Files.walk(content)) {
             for (final Path path : paths.filter(p -> p.toString().endsWith(".adoc")).sorted().toList()) {
                 final String uri = content.relativize(path).toString().replace('\\', '/').replaceFirst("\\.adoc$", "/");
-                final String text = Files.readString(path)
-                        .replace("{release}", config.get("release"))
-                        .replace("{jsonp-version}", config.get("jsonp"))
-                        .replace("{jsonb-version}", config.get("jsonb"));
-                final var doc = parser.parse(text, context);
+                final var doc = parser.parse(Files.readString(path), context);
                 final var renderer = new AsciidoctorLikeHtmlRenderer(rendering);
                 renderer.visit(doc);
+                final var outline = new SiteIndex(doc.header().title(), root + "/" + uri, index, renderer.context());
+                outline.visitBody(doc.body());
                 // The renderer adds a newline after inline links, even before punctuation.
                 final String body = renderer.result().replace("</a>\n", "</a>");
-                final String title = doc.header().title();
-                pages.put(uri, Map.of("uri", uri, "title", title,
+                pages.put(uri, Map.of("uri", uri, "title", doc.header().title(),
                         "description", doc.header().attributes().getOrDefault("description", ""),
-                        "body", body, "sections", sections(body, title, root + "/" + uri, index)));
+                        "body", body, "sections", outline.result()));
             }
         }
 
@@ -113,35 +107,6 @@ public final class SiteGenerator {
             Files.writeString(directory.resolve("index.html"), templates.page(uri));
         }
         Files.writeString(output.resolve("search.json"), index.build().toString());
-    }
-
-    // Build navigation and search from the headings and text readers actually see.
-    private static List<Map<String, Object>> sections(final String body, final String page, final String url, final JsonArrayBuilder index) {
-        final List<Map<String, Object>> toc = new ArrayList<>();
-        final StringBuilder text = new StringBuilder();
-        String anchor = "";
-        String title = page;
-        final Element content = Jsoup.parseBodyFragment(body).body();
-        content.select("section").unwrap();
-        for (final Element block : content.children()) {
-            if (block.tagName().matches("h[2-6]")) {
-                addEntry(index, title, url + anchor, text);
-                text.setLength(0);
-                anchor = "#" + block.id();
-                title = page + " · " + block.text();
-                final int level = Integer.parseInt(block.tagName().substring(1)) - 1;
-                toc.add(Map.of("id", block.id(), "level", level, "title", block.html()));
-            } else {
-                text.append(block.text()).append(' ');
-            }
-        }
-        addEntry(index, title, url + anchor, text);
-        return toc;
-    }
-
-    private static void addEntry(final JsonArrayBuilder index, final String title, final String url, final StringBuilder text) {
-        index.add(Json.createObjectBuilder().add("title", title)
-                .add("text", text.toString().replaceAll("\\s+", " ").trim()).add("url", url));
     }
 
     private static void copyAssets(final Path assets, final Path output) throws IOException {

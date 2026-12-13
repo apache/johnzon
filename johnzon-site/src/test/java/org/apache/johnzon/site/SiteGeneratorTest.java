@@ -104,6 +104,19 @@ class SiteGeneratorTest {
     }
 
     @Test
+    void resolvesVersionAttributesInDependencyListings() {
+        final Document extras = pages.get(output.resolve("docs/extras/index.html"));
+        final String dependencies = extras.select("article code[data-lang=xml]").text();
+        assertTrue(dependencies.contains("<version>" + CONFIG.get("release") + "</version>"));
+        assertFalse(dependencies.contains("{release}"));
+
+        final Document download = pages.get(output.resolve("download/index.html"));
+        final String apis = download.select("article code[data-lang=xml]").text();
+        assertTrue(apis.contains("<version>" + CONFIG.get("jsonp") + "</version>"));
+        assertTrue(apis.contains("<version>" + CONFIG.get("jsonb") + "</version>"));
+    }
+
+    @Test
     void indexesCodeAndTablesUnderTheNearestHeading() throws IOException {
         final Map<String, String> text = new HashMap<>();
         try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("search.json")))) {
@@ -117,6 +130,10 @@ class SiteGeneratorTest {
         assertTrue(generator.contains("org.apache.johnzon.buffer-strategy"));
         assertFalse(text.get(core + "factory-configuration").contains("Json.createGeneratorFactory"));
         assertTrue(text.get("/preview/security/#reporting-a-vulnerability").contains("security@apache.org."));
+        final String legacy = text.get("/preview/download/#johnzon-13x");
+        assertTrue(legacy.contains("Java EE 8 API dependencies"));
+        assertTrue(legacy.contains("geronimo-jsonb_1.0_spec"));
+        assertTrue(text.get("/preview/download/#maven-dependencies").contains("<version>" + CONFIG.get("jsonb") + "</version>"));
     }
 
     private void checkLink(final String link, final String source) {

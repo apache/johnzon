@@ -25,7 +25,7 @@ The following modules are available separately from Maven Central.
 [#json-schema]
 == JSON Schema
 
-[source,xml]
+[source,xml,subs=+attributes]
 ----
 <dependency>
   <groupId>org.apache.johnzon</groupId>
@@ -80,7 +80,7 @@ check takes O(n log n) time in the worst case and avoids hash collisions.
 [#json-logic]
 == JSON Logic
 
-[source,xml]
+[source,xml,subs=+attributes]
 ----
 <dependency>
   <groupId>org.apache.johnzon</groupId>
@@ -134,7 +134,7 @@ logic.registerOperator("log", (engine, config, params) -> {
 [#json-b-extras]
 == JSON-B Extras
 
-[source,xml]
+[source,xml,subs=+attributes]
 ----
 <dependency>
   <groupId>org.apache.johnzon</groupId>

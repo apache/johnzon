@@ -40,7 +40,9 @@ and contacts Apache Downloads. Maven skips install and deploy for this module.
 
 * Write guides in `src/main/site/content/`. The path `docs/core.adoc` becomes
   `/docs/core/`. Use stable heading IDs for bookmarks and
-  `link:{root}/docs/core/[Core]` for local links.
+  `link:{root}/docs/core/[Core]` for local links. To use `{release}`,
+  `{jsonp-version}` or `{jsonb-version}` inside a code block, enable
+  attribute substitution with `[source,xml,subs=+attributes]`.
 * Edit the Fusion Handlebars templates in `src/main/site/templates/`.
   Use `{{name}}` for escaped values and `{{> name}}` to include another template.
   Reserve triple braces for HTML rendered by the site generator.
