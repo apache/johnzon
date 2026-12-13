@@ -5,8 +5,7 @@ github:
       branches:
         includes:
           - "~DEFAULT_BRANCH"
-          - "release/*"
-          - "rel/*"
+          - "johnzon-*"
         excludes: []
       bypass_teams:
         - root
