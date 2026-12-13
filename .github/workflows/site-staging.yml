@@ -1,0 +1,137 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+name: Stage website
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: johnzon-website-staging
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'apache/johnzon' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      REVISION: '1939160'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build website and resolve releases
+        id: site
+        run: |
+          mvn -B -ntp -Pwebsite -pl johnzon-site -am -Dsite.javadoc=/apidocs/index.html clean verify
+          cat johnzon-site/target/releases.properties >> "$GITHUB_OUTPUT"
+
+      - name: Restore release Javadoc
+        id: javadoc
+        uses: actions/cache@v4
+        with:
+          path: release/target
+          key: johnzon-release-docs-${{ steps.site.outputs.tag }}
+
+      - name: Check out the published release
+        if: steps.javadoc.outputs.cache-hit != 'true'
+        uses: actions/checkout@v6
+        with:
+          repository: apache/johnzon
+          ref: refs/tags/${{ steps.site.outputs.tag }}
+          path: release
+          persist-credentials: false
+
+      - name: Build release Javadoc
+        if: steps.javadoc.outputs.cache-hit != 'true'
+        working-directory: release
+        run: mvn -B -ntp -DskipTests -Dmaven.javadoc.failOnError=false clean compile javadoc:aggregate
+
+      - name: Restore historical reports and archives
+        id: history
+        uses: actions/cache@v4
+        with:
+          path: history
+          key: johnzon-svn-${{ env.REVISION }}
+
+      - name: Import the legacy website snapshot
+        if: steps.history.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y subversion
+          svn export -q --non-interactive --ignore-externals --config-option servers:global:http-bulk-updates=yes \
+            "https://svn.apache.org/repos/asf/johnzon/site/publish@$REVISION" history
+
+      - name: Assemble and verify staging
+        run: |
+          java -cp johnzon-site/target/classes org.apache.johnzon.site.SiteAssembly release/target history
+          cat johnzon-site/target/releases.properties >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: johnzon-site/target/website/
+          include-hidden-files: true
+          retention-days: 1
+
+  stage:
+    needs: build
+    if: github.repository == 'apache/johnzon' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: website
+      - name: Update asf-staging
+        working-directory: website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s .asf.yaml
+          test -s output/index.html
+          git init -q -b asf-staging
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git config credential.helper '!gh auth git-credential'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          previous=$(git ls-remote --heads origin refs/heads/asf-staging)
+          if [[ -n "$previous" ]]; then
+            git fetch --depth=1 origin refs/heads/asf-staging
+            git update-ref HEAD FETCH_HEAD
+          fi
+          git add .asf.yaml output
+          if ! git diff --cached --quiet; then
+            git commit -qm "Stage website from $GITHUB_SHA"
+            git push origin HEAD:refs/heads/asf-staging
+          fi
+          echo "Review [staging](https://johnzon.staged.apache.org/) before publishing." >> "$GITHUB_STEP_SUMMARY"
+          echo "Staging commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

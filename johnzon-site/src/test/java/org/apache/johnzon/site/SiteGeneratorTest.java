@@ -1,0 +1,225 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+package org.apache.johnzon.site;
+
+import java.io.IOException;
+import java.io.StringReader;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class SiteGeneratorTest {
+    private static final String BASE = "https://example.org/preview/";
+    private static final Map<String, String> CONFIG = Map.of(
+            "release", "2.10.0", "legacy", "1.3.2", "jsonp", "2.1.3", "jsonb", "3.0.1");
+    private static final Path WEBSITE = Path.of("target/site");
+    private final Map<Path, Document> pages = new HashMap<>();
+    private Path output;
+
+    @BeforeAll
+    void render(@TempDir final Path directory) throws Exception {
+        output = directory;
+        SiteGenerator.generate(Path.of("src/main/site"), output, "/preview/", "https://example.org/api/", CONFIG);
+        try (Stream<Path> files = Files.walk(output)) {
+            for (final Path path : files.filter(p -> p.toString().endsWith(".html")).collect(Collectors.toList())) {
+                pages.put(path, Jsoup.parse(Files.readString(path), BASE + output.relativize(path).toString().replace('\\', '/')));
+            }
+        }
+    }
+
+    @Test
+    void linksAndSearchEntriesResolveUnderTheSitePrefix() throws IOException {
+        for (final Document page : pages.values()) {
+            final Set<String> ids = new HashSet<>();
+            for (final Element element : page.select("[id]")) {
+                assertTrue(ids.add(element.id()), page.baseUri() + " has duplicate id " + element.id());
+            }
+            for (final Element element : page.select("[href], [src], [data-index]")) {
+                final String attribute = element.hasAttr("href") ? "href" : element.hasAttr("src") ? "src" : "data-index";
+                checkLink(element.absUrl(attribute), page.baseUri());
+            }
+        }
+        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("search.json")))) {
+            final Set<String> urls = new HashSet<>();
+            for (final JsonObject entry : reader.readArray().getValuesAs(JsonObject.class)) {
+                final String url = entry.getString("url");
+                assertTrue(urls.add(url), "Duplicate search result " + url);
+                checkLink(URI.create(BASE).resolve(url).toString(), "search.json");
+            }
+            assertTrue(urls.contains("/preview/docs/mapper/#johnzonconverter"));
+        }
+    }
+
+    private void checkLink(final String link, final String source) {
+        assertFalse(link.isEmpty(), "Invalid URL in " + source);
+        final URI uri = URI.create(link);
+        if (!"example.org".equals(uri.getHost()) || link.equals("https://example.org/api/")) {
+            return;
+        }
+        final String message = source + " links to " + link;
+        assertTrue(link.startsWith(BASE), message);
+        final String path = uri.getPath().substring(URI.create(BASE).getPath().length());
+        // A normal reactor build renders the templates without downloading third-party assets.
+        final boolean vendor = path.startsWith("vendor/");
+        if (vendor && !Files.isDirectory(WEBSITE.resolve("vendor"))) {
+            return;
+        }
+        final Path root = vendor ? WEBSITE : output;
+        final Path file = root.resolve(path.endsWith("/") || path.isEmpty() ? path + "index.html" : path);
+        assertTrue(Files.isRegularFile(file), message);
+        if (uri.getFragment() != null) {
+            assertNotNull(pages.get(file).getElementById(uri.getFragment()), message);
+        }
+    }
+
+    @Test
+    void onlyCanonicalPagesAppearInTheSitemap(@TempDir final Path production) throws Exception {
+        SiteGenerator.generate(Path.of("src/main/site"), production, "/", "/apidocs/index.html", CONFIG);
+        final String origin = "https://johnzon.apache.org/";
+        assertEquals("Sitemap: " + origin + "sitemap.xml", Files.readString(production.resolve("robots.txt")).trim());
+        assertFalse(Files.exists(output.resolve("sitemap.xml")));
+        assertFalse(Files.exists(output.resolve("robots.txt")));
+        final Set<String> canonical = new HashSet<>();
+        final Set<String> titles = new HashSet<>();
+        final Set<String> descriptions = new HashSet<>();
+        for (final Map.Entry<Path, Document> entry : pages.entrySet()) {
+            final Path path = output.relativize(entry.getKey());
+            assertNotNull(entry.getValue().selectFirst("meta[name=robots][content=noindex]"), path.toString());
+            final Document page = Jsoup.parse(Files.readString(production.resolve(path)));
+            if (!path.endsWith("index.html")) {
+                assertTrue(page.select("link[rel=canonical]").isEmpty());
+                continue;
+            }
+            final String url = origin + path.toString().replace('\\', '/').replace("index.html", "");
+            assertEquals(List.of(url), page.select("link[rel=canonical]").eachAttr("href"));
+            assertTrue(page.select("meta[name=robots]").isEmpty());
+            assertTrue(canonical.add(url));
+            assertTrue(!page.title().isBlank() && titles.add(page.title()), url);
+            final String description = page.selectFirst("meta[name=description]").attr("content");
+            assertTrue(!description.isBlank() && descriptions.add(description), url);
+        }
+        final Document sitemap = Jsoup.parse(Files.readString(production.resolve("sitemap.xml")), "", Parser.xmlParser());
+        final List<String> urls = sitemap.select("urlset > url > loc").eachText();
+        assertEquals(canonical, new HashSet<>(urls));
+        assertEquals(canonical.size(), urls.size());
+    }
+
+    @Test
+    void guidesExposeNavigationAndSectionLinksWithoutToggles() {
+        for (final Document page : pages.values()) {
+            if (!page.baseUri().startsWith(BASE + "docs/")) {
+                continue;
+            }
+            assertEquals(4, page.select(".nav-links a").size());
+            for (final Element button : page.select("button[aria-controls]")) {
+                assertNotNull(page.getElementById(button.attr("aria-controls")));
+            }
+            assertEquals(8, page.select(".docs-nav a").size());
+            assertEquals(page.select(".docs-nav a").eachAttr("href"), page.select(".menu-guides a").eachAttr("href"));
+            assertEquals(page.select(".section-links a").eachAttr("href"), page.select(".menu-outline a").eachAttr("href"));
+            assertEquals(page.baseUri(), page.selectFirst(".docs-nav a[aria-current=page]").absUrl("href") + "index.html");
+            assertTrue(page.select(".docs-nav button, .nav-links button, details .section-links, .section-links details").isEmpty());
+            final List<String> headings = page.select("article :is(h2,h3,h4)[id]").eachAttr("id");
+            assertFalse(headings.isEmpty());
+            assertEquals(headings, page.select(".section-links a").stream()
+                    .map(link -> link.attr("href").substring(1)).collect(Collectors.toList()));
+        }
+    }
+
+    @Test
+    void loadsPrismInDependencyOrderBeforeTheSiteScript() {
+        final Document home = pages.get(output.resolve("index.html"));
+        final List<String> scripts = home.select("script[defer][src]").eachAttr("src");
+        final String prism = "/preview/vendor/prism/prism-";
+        assertEquals(List.of(prism + "core.min.js", prism + "markup.min.js", prism + "clike.min.js",
+                prism + "java.min.js", prism + "json.min.js", prism + "kotlin.min.js", "/preview/js/site.js"), scripts);
+        assertTrue(home.selectFirst("script[src]").hasAttr("data-manual"));
+    }
+
+    @Test
+    void vendorFilesMatchTheSiteAndIncludeTheirLicenses() throws IOException {
+        final Path vendor = WEBSITE.resolve("vendor");
+        assumeTrue(Files.isDirectory(vendor), "Requires the website profile");
+        final Set<Path> expected = new HashSet<>();
+        for (final Element asset : pages.get(output.resolve("index.html")).select("[src^=/preview/vendor/]")) {
+            expected.add(WEBSITE.resolve(asset.attr("src").substring("/preview/".length())));
+        }
+        final String styles = Files.readString(output.resolve("css/main.css"));
+        final var fonts = Pattern.compile("url\\(\"([^\"]+\\.woff2)\"\\)").matcher(styles);
+        while (fonts.find()) {
+            expected.add(WEBSITE.resolve("css").resolve(fonts.group(1)).normalize());
+        }
+        for (final String name : List.of("open-sans", "dm-sans", "prism")) {
+            final Path license = vendor.resolve(name).resolve("LICENSE");
+            assertTrue(Files.readString(license).contains("prism".equals(name) ? "MIT LICENSE" : "SIL Open Font License"));
+            expected.add(license);
+        }
+        try (Stream<Path> files = Files.walk(vendor)) {
+            assertEquals(expected, files.filter(Files::isRegularFile).collect(Collectors.toSet()));
+        }
+    }
+
+    @Test
+    void examplesMatchTheSelectedJsonbOptions() {
+        final Document home = pages.get(output.resolve("index.html"));
+        assertTrue(home.selectFirst("a.release").text().contains("2.10.0"));
+        for (final boolean snake : new boolean[]{true, false}) {
+            for (final boolean nulls : new boolean[]{false, true}) {
+                final String selector = "[data-options=" + snake + "-" + nulls + "] code";
+                final String json = home.selectFirst(".output " + selector).wholeText();
+                try (JsonReader reader = Json.createReader(new StringReader(json))) {
+                    final JsonObject book = reader.readObject();
+                    assertEquals(1965, book.getInt(snake ? "release_year" : "releaseYear"));
+                    assertEquals(nulls, book.containsKey("subtitle"));
+                }
+                final String java = home.selectFirst(".full-source " + selector).wholeText();
+                assertTrue(java.contains("withNullValues(" + nulls + ")"));
+                assertTrue(java.contains(snake ? "LOWER_CASE_WITH_UNDERSCORES" : "IDENTITY"));
+            }
+        }
+    }
+}

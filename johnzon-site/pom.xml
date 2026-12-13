@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Licensed to the Apache Software Foundation (ASF) under one
+    or more contributor license agreements.  See the NOTICE file
+    distributed with this work for additional information
+    regarding copyright ownership.  The ASF licenses this file
+    to you under the Apache License, Version 2.0 (the
+    "License"); you may not use this file except in compliance
+    with the License.  You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing,
+    software distributed under the License is distributed on an
+    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, either express or implied.  See the License for the
+    specific language governing permissions and limitations
+    under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <parent>
+    <artifactId>johnzon</artifactId>
+    <groupId>org.apache.johnzon</groupId>
+    <version>2.2.1-SNAPSHOT</version>
+  </parent>
+  <modelVersion>4.0.0</modelVersion>
+
+  <artifactId>johnzon-site</artifactId>
+  <name>Johnzon :: Website</name>
+
+  <properties>
+    <maven.deploy.skip>true</maven.deploy.skip>
+    <maven.install.skip>true</maven.install.skip>
+    <maven.javadoc.skip>true</maven.javadoc.skip>
+    <maven.source.skip>true</maven.source.skip>
+    <site.path>/</site.path>
+    <site.javadoc>https://johnzon.apache.org/apidocs/index.html</site.javadoc>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.johnzon</groupId>
+      <artifactId>johnzon-jsonb</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.json.bind</groupId>
+      <artifactId>jakarta.json.bind-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.json</groupId>
+      <artifactId>jakarta.json-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.asciidoctor</groupId>
+      <artifactId>asciidoctorj</artifactId>
+      <version>2.5.13</version>
+    </dependency>
+    <dependency>
+      <groupId>org.freemarker</groupId>
+      <artifactId>freemarker</artifactId>
+      <version>2.3.34</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jsoup</groupId>
+      <artifactId>jsoup</artifactId>
+      <version>1.22.1</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.rat</groupId>
+        <artifactId>apache-rat-plugin</artifactId>
+        <configuration>
+          <excludes combine.children="append">
+            <exclude>src/main/site/assets/favicon.ico</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <!-- Only rendering needs the live Apache release directory. -->
+  <profiles>
+    <profile>
+      <id>website</id>
+      <properties>
+        <site.output>${project.build.directory}/site</site.output>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>io.github.download-maven-plugin</groupId>
+            <artifactId>download-maven-plugin</artifactId>
+            <version>2.2.0</version>
+            <configuration>
+              <unpack>true</unpack>
+              <alwaysVerifyChecksum>true</alwaysVerifyChecksum>
+              <fileMappers>
+                <fileMapper implementation="org.codehaus.plexus.components.io.filemappers.FlattenFileMapper"/>
+              </fileMappers>
+            </configuration>
+            <executions>
+              <execution>
+                <id>open-sans</id>
+                <goals><goal>wget</goal></goals>
+                <configuration>
+                  <url>https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.1.tgz</url>
+                  <sha512>c250e43ca40cf6aac3f7c5bfed47de00cbf77c17015fc599a3e12a8452b878f442bc401ed4b10b4b3e8a27551061ae38c7d7d35cc04ea25419f25b06c7843947</sha512>
+                  <outputDirectory>${site.output}/vendor/open-sans</outputDirectory>
+                  <includes>
+                    <include>package/LICENSE</include>
+                    <include>package/files/open-sans-latin-400-normal.woff2</include>
+                    <include>package/files/open-sans-latin-400-italic.woff2</include>
+                    <include>package/files/open-sans-latin-600-normal.woff2</include>
+                    <include>package/files/open-sans-latin-700-normal.woff2</include>
+                  </includes>
+                </configuration>
+              </execution>
+              <execution>
+                <id>dm-sans</id>
+                <goals><goal>wget</goal></goals>
+                <configuration>
+                  <url>https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz</url>
+                  <sha512>d0172b93313ccc6ffab52862d625c86761d745f953b60b4a202c5118e3a5b3ffa8c6b3a10d16c319d987bd121ee0363a5dc0d53fa7ee9084091814a6344ca07a</sha512>
+                  <outputDirectory>${site.output}/vendor/dm-sans</outputDirectory>
+                  <includes>package/LICENSE,package/files/dm-sans-latin-standard-normal.woff2</includes>
+                </configuration>
+              </execution>
+              <execution>
+                <id>prism</id>
+                <goals><goal>wget</goal></goals>
+                <configuration>
+                  <url>https://registry.npmjs.org/prismjs/-/prismjs-1.30.0.tgz</url>
+                  <sha512>0c4bd5d99176af6ffadd5fad2bc850beb4766469f5d2cac76d7be24e572fecaa73c3c8d688d4ea6d58233b7218f11c6bace505f153cc410172b18618bf4619c7</sha512>
+                  <outputDirectory>${site.output}/vendor/prism</outputDirectory>
+                  <includes>
+                    <include>package/LICENSE</include>
+                    <include>package/components/prism-core.min.js</include>
+                    <include>package/components/prism-markup.min.js</include>
+                    <include>package/components/prism-clike.min.js</include>
+                    <include>package/components/prism-java.min.js</include>
+                    <include>package/components/prism-json.min.js</include>
+                    <include>package/components/prism-kotlin.min.js</include>
+                  </includes>
+                </configuration>
+              </execution>
+              <execution>
+                <id>github</id>
+                <goals><goal>wget</goal></goals>
+                <configuration>
+                  <url>https://brand.github.com/GitHub_Logos.zip</url>
+                  <sha512>4ee3a8d81c186930bfff93818a87729404f155251338671fc9f91b6da92b4ba32096915c50332774be23c8c9759eb2f0fe44a493ed8c807ae312bf56a3852608</sha512>
+                  <outputDirectory>${site.output}/vendor/github</outputDirectory>
+                  <includes>GitHub Logos/SVG/GitHub_Invertocat_Black.svg</includes>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.6.4</version>
+            <executions>
+              <execution>
+                <id>render-site</id>
+                <phase>package</phase>
+                <goals><goal>java</goal></goals>
+                <configuration>
+                  <mainClass>org.apache.johnzon.site.SiteGenerator</mainClass>
+                  <arguments>
+                    <argument>${project.basedir}/src/main/site</argument>
+                    <argument>${site.output}</argument>
+                    <argument>${site.path}</argument>
+                    <argument>${site.javadoc}</argument>
+                    <argument>${jakarta-jsonp-api.version}</argument>
+                    <argument>${jakarta-jsonb-api.version}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

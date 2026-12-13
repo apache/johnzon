@@ -1,0 +1,68 @@
+= Project reports
+:description: Changelog, team, dependencies, tests and build reports.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+These archived Maven reports describe the project at the time of the
+website migration. For current build results, see
+https://github.com/apache/johnzon/actions/workflows/maven.yml[Johnzon CI].
+
+link:{javadoc}[Browse the Javadoc].
+
+[#project-information]
+== Project information
+
+- https://johnzon.apache.org/project-info.html[Project information]
+- https://johnzon.apache.org/summary.html[Summary]
+- https://johnzon.apache.org/modules.html[Modules]
+- https://johnzon.apache.org/team.html[Team]
+- https://johnzon.apache.org/licenses.html[Licenses]
+- https://johnzon.apache.org/ci-management.html[CI management]
+- https://johnzon.apache.org/issue-management.html[Issue management]
+- https://johnzon.apache.org/distribution-management.html[Distribution management]
+- https://johnzon.apache.org/scm.html[Source code management]
+- https://johnzon.apache.org/mailing-lists.html[Mailing lists]
+
+[#dependencies-and-plugins]
+== Dependencies and plugins
+
+- https://johnzon.apache.org/dependencies.html[Dependencies]
+- https://johnzon.apache.org/dependency-convergence.html[Dependency convergence]
+- https://johnzon.apache.org/dependency-info.html[Dependency information]
+- https://johnzon.apache.org/dependency-management.html[Dependency management]
+- https://johnzon.apache.org/plugin-management.html[Plugin management]
+- https://johnzon.apache.org/plugins.html[Plugins]
+- https://johnzon.apache.org/dependency-updates-report.html[Dependency updates report]
+- https://johnzon.apache.org/plugin-updates-report.html[Plugin updates report]
+- https://johnzon.apache.org/property-updates-report.html[Property updates report]
+
+[#project-reports]
+== Project reports
+
+- https://johnzon.apache.org/project-reports.html[Project reports]
+- https://johnzon.apache.org/changelog.html[Changelog]
+- https://johnzon.apache.org/jira-changes.html[Jira changes]
+- https://johnzon.apache.org/dev-activity.html[Developer activity]
+- https://johnzon.apache.org/file-activity.html[File activity]
+- https://johnzon.apache.org/pmd.html[PMD]
+- https://johnzon.apache.org/cpd.html[CPD]
+- https://johnzon.apache.org/spotbugs.html[SpotBugs]
+- https://johnzon.apache.org/surefire.html[Test results]
+- https://johnzon.apache.org/taglist.html[Tag list]

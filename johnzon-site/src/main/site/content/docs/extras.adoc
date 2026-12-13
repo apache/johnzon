@@ -1,0 +1,236 @@
+= Extras
+:description: Validate JSON against a schema, evaluate JSON Logic and configure OSGi.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+The following modules are available separately from Maven Central.
+
+[#json-schema]
+== JSON Schema
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.johnzon</groupId>
+  <artifactId>johnzon-jsonschema</artifactId>
+  <version>{release}</version>
+</dependency>
+----
+
+Create a validator from a https://json-schema.org/[JSON Schema] and reuse
+it for documents that follow the same schema.
+
+[source,java]
+----
+var schema = Json.createObjectBuilder().add("type", "object").build();
+try (var factory = new JsonSchemaValidatorFactory();
+     var validator = factory.newInstance(schema)) {
+    ValidationResult result = validator.apply(JsonValue.EMPTY_JSON_ARRAY);
+    System.out.println(result.getErrors());
+}
+----
+
+Check `result.isSuccess()` for the verdict and `result.getErrors()` for details.
+This validator does not support schema references,
+`dependencies`, `propertyNames`, `if`/`then`/`else`, `allOf`/`anyOf`/`oneOf`/`not`, or
+`format` validations.
+
+[#fail-fast-validation]
+=== Fail fast validation
+
+The validator normally evaluates every keyword and collects all errors.
+For untrusted documents, the development branch supports `setFailFast(true)`
+on `JsonSchemaValidatorFactory`. This option is absent from Johnzon 2.2.0.
+
+[source,java]
+----
+try (var factory = new JsonSchemaValidatorFactory()) {
+    factory.setFailFast(true);
+    try (var validator = factory.newInstance(schema)) {
+        ValidationResult result = validator.apply(document);
+        System.out.println(result.isSuccess());
+    }
+}
+----
+
+The validator checks structural constraints such as `type`, `minItems`,
+`maxItems`, `minLength`, `maxLength` and `pattern` before `items`,
+`uniqueItems` and nested `properties`. It stops at the first failing keyword,
+skipping any remaining subtrees. The verdict stays the same, but the result
+contains only errors from that keyword. The comparator-based `uniqueItems`
+check takes O(n log n) time in the worst case and avoids hash collisions.
+
+[#json-logic]
+== JSON Logic
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.johnzon</groupId>
+  <artifactId>johnzon-jsonlogic</artifactId>
+  <version>{release}</version>
+</dependency>
+<dependency> <!-- requires an implementation of JSON-P -->
+  <groupId>org.apache.johnzon</groupId>
+  <artifactId>johnzon-core</artifactId>
+  <version>{release}</version>
+</dependency>
+----
+
+Pass a https://jsonlogic.com/[JSON Logic] expression and its input to
+`JohnzonJsonLogic.apply`. This example adds two numbers.
+
+[source,java]
+----
+var logic = new JohnzonJsonLogic();
+var expression = Json.createObjectBuilder()
+        .add("+", Json.createArrayBuilder().add(2).add(3))
+        .build();
+JsonValue result = logic.apply(expression, JsonValue.EMPTY_JSON_ARRAY);
+----
+
+The `merge` operator flattens the input arrays by one level. This expression
+returns `[1,2,3,"4"]`.
+
+[source,java]
+----
+var merge = Json.createObjectBuilder()
+        .add("merge", Json.createArrayBuilder()
+                .add(Json.createArrayBuilder().add(1).add(2))
+                .add(3).add("4"))
+        .build();
+JsonValue merged = logic.apply(merge, JsonValue.EMPTY_JSON_ARRAY);
+----
+
+Johnzon adds `jsonpatch`, `jsonmergediff` and `jsonmergepatch` to the standard
+operators. Register `log` yourself so it uses your application’s logger.
+
+[source,java]
+----
+logic.registerOperator("log", (engine, config, params) -> {
+    var value = engine.apply(config, params);
+    log.info(value.toString());
+    return value;
+});
+----
+
+[#json-b-extras]
+== JSON-B Extras
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.johnzon</groupId>
+  <artifactId>johnzon-jsonb-extras</artifactId>
+  <version>{release}</version>
+</dependency>
+----
+
+Use standard link:{root}/docs/jsonb/[JSON-B 3.0] polymorphism for new applications.
+If you need to preserve the JSON format used by Johnzon’s earlier extension,
+list the allowed subclasses on the root class.
+
+[source,java]
+----
+@Polymorphic.JsonChildren({
+        Child1.class,
+        Child2.class
+})
+public abstract class Root {
+    public String name;
+}
+----
+
+Give each subclass an ID. The default is its simple class name.
+
+[source,java]
+----
+@Polymorphic.JsonId("first")
+public class Child1 extends Root {
+    public String type;
+}
+----
+
+Annotate each field that uses the root type, including collections.
+
+[source,java]
+----
+public class Wrapper {
+    @JsonbTypeSerializer(Polymorphic.Serializer.class)
+    @JsonbTypeDeserializer(Polymorphic.DeSerializer.class)
+    public Root root;
+
+    @JsonbTypeSerializer(Polymorphic.Serializer.class)
+    @JsonbTypeDeserializer(Polymorphic.DeSerializer.class)
+    public List<Root> roots;
+}
+----
+
+Register these serializers and deserializers through annotations.
+`JsonbConfig.withSerializers` and `withDeserializers` do not support this extension.
+
+[#osgi-jax-rs-whiteboard]
+== OSGi JAX-RS Whiteboard
+
+Johnzon artifacts are OSGi bundles. The `johnzon-osgi` module adds Whiteboard and CDI integration.
+
+[#jax-rs-json-b]
+=== JAX-RS JSON-B
+
+Use `johnzon-osgi` to register JSON-B readers and writers with
+https://osgi.org/specification/osgi.cmpn/7.0.0/service.jaxrs.html[OSGi JAX-RS Whiteboard]
+applications. They handle `application/json` by default. Configure them in
+Configuration Admin under PID `org.apache.johnzon.jaxrs.jsonb`.
+
+[cols="4*",options="header"]
+|===
+| Property | Effect | Type | Default
+| `ignores` | Fully qualified class names to ignore | String[] | empty
+| `osgi.jaxrs.application.select` | Select applications unless they set `johnzon.jsonb=false` | String | `(!(johnzon.jsonb=false))`
+| `osgi.jaxrs.media.type` | Media types handled | String[] | `application/json`
+| `throw.no.content.exception.on.empty.streams` | Throw `NoContentException` for empty input | boolean | `false`
+| `fail.on.unknown.properties` | Reject unknown JSON properties | boolean | `false`
+| `use.js.range` | Use JavaScript’s safe integer range | boolean | `false`
+| `other.properties` | Additional Java properties | String | empty
+| `ijson` | Enable strict I-JSON handling | boolean | `false`
+| `encoding` | Character encoding | String | empty
+| `binary.datastrategy` | Binary data encoding strategy | String | empty
+| `property.naming.strategy` | Map Java property names to JSON keys | String | empty
+| `property.order.strategy` | Set the output order of properties | String | empty
+| `null.values` | Include null values | boolean | `false`
+| `pretty` | Indent JSON output | boolean | `false`
+| `fail.on.missing.creator.values` | Reject missing creator arguments | boolean | `false`
+| `polymorphic.serialization.predicate` | Classes for polymorphic serialization | String | empty
+| `polymorphic.deserialization.predicate` | Classes for polymorphic deserialization | String | empty
+| `polymorphic.discriminator` | JSON property that identifies the type | String | empty
+|===
+
+[#cdi]
+=== CDI
+
+JSON-B uses CDI for caching. For https://osgi.org/specification/osgi.enterprise/7.0.0/service.cdi.html[OSGi CDI Integration],
+the module registers a `jakarta.enterprise.inject.spi.Extension` service with
+`osgi.cdi.extension=JavaJSONB`.
+
+[#implicit-extensions]
+=== Implicit extensions
+
+Apache Aries CDI loads this extension automatically
+because it declares `aries.cdi.extension.mode=implicit`.

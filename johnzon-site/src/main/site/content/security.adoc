@@ -1,0 +1,79 @@
+= Security
+:description: Report a potential vulnerability privately or find published Johnzon advisories.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+[#reporting-a-vulnerability]
+== Reporting a vulnerability
+
+Send a private email to mailto:security@apache.org[security@apache.org].
+Use plain text and send a separate message for each issue. Include the affected
+Johnzon version and the steps to reproduce the problem. Keep details off public
+trackers and mailing lists while the https://www.apache.org/security/[Apache Security Team]
+reviews your report.
+
+link:{root}/vulnerabilities/[Known vulnerabilities] lists affected versions and fixes.
+For the Apache advisory index, see https://security.apache.org/projects/johnzon/[Johnzon security advisories].
+Ask about configuration, affected applications, published issues, patches or new releases on the link:{root}/community/[developer mailing list].
+Report other bugs in https://issues.apache.org/jira/browse/JOHNZON[Jira].
+
+[#hardening-notes]
+== Hardening notes
+
+When accepting JSON from other applications, limit numeric input, bound
+validation work and restrict which Java classes can be loaded.
+
+[#biginteger-and-bigdecimal]
+=== BigInteger and BigDecimal
+
+Converting a `BigDecimal` with an extreme scale to a `BigInteger` can consume
+substantial CPU time. Limit the range and scale of numbers you accept. If you
+need to validate very large values before conversion, read them as strings first.
+Use a bounded numeric type such as `long` when it covers the range you need.
+
+The default absolute scale limit is 1000. Set `johnzon.max-big-decimal-scale`
+as a system property or configure `JsonProviderImpl#setMaxBigDecimalScale`,
+`MapperBuilder#setMaxBigDecimalScale` or the JSON-B property of the same name.
+A separately configured JSON-P provider and Mapper can enforce different limits.
+Input must satisfy both.
+
+Scale and length are independent. In the development branch,
+`org.apache.johnzon.max-number-length` limits the length of numeric tokens,
+including the sign, decimal point and exponent. The default is 1000 characters.
+For quoted numbers, the reader also enforces `org.apache.johnzon.max-string-length`.
+Configure custom adapters and reader factories separately. Enforce an overall
+input size limit and validate precision and range for your application.
+
+[#json-schema-validation]
+=== JSON Schema validation
+
+For untrusted inputs, use `JsonSchemaValidatorFactory#setFailFast(boolean)`
+with `true` in versions that support it. Cheap checks run before recursive
+validation. Stopping at the first failing keyword reduces the work and the
+number of errors reported without changing the verdict.
+See link:{root}/docs/extras/#fail-fast-validation[fail fast validation].
+
+[#deserializing-javalangclass]
+=== Deserializing java.lang.Class
+
+A class name in untrusted JSON could determine which class the application loads.
+Johnzon leaves `ClassConverter` disabled by default. If you enable it, restrict
+the link:{root}/docs/mapper/#mapping-javalangclass[allowed class names] to the ones your
+application needs.

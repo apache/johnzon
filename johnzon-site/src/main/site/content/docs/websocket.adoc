@@ -1,0 +1,113 @@
+= WebSocket
+:description: Choose JSON encoders and decoders for Java WebSocket endpoints.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+Johnzon integrates with the Java WebSocket API (JSR 356) through codecs.
+Register an encoder for messages an endpoint sends and a decoder for messages
+it receives. Choose the pair that matches your Java message type.
+
+[#codecs]
+== Codecs
+
+[cols="3*",options="header"]
+|===
+| Message type | Package | Encoders and decoders
+| JSON-P | `org.apache.johnzon.websocket.jsr` | `JsrObjectEncoder` and `JsrObjectDecoder` for `JsonObject`. Use `JsrArrayEncoder` and `JsrArrayDecoder` for `JsonArray`, or `JsrStructureEncoder` and `JsrStructureDecoder` for any `JsonStructure`.
+| link:{root}/docs/mapper/[Mapper] | `org.apache.johnzon.websocket.mapper` | `JohnzonTextEncoder` and `JohnzonTextDecoder`
+| link:{root}/docs/jsonb/[JSON-B] | `org.apache.johnzon.websocket.jsonb` | `JsonbTextEncoder` and `JsonbTextDecoder`
+|===
+
+For a custom mapper, register the servlet listener
+`org.apache.johnzon.websocket.internal.mapper.MapperLocator` and set the servlet
+context attribute `org.apache.johnzon.websocket.internal.mapper.MapperLocator.mapper`
+to a `Supplier<Mapper>`.
+
+For JSON-B, use `org.apache.johnzon.websocket.jsonb.JsonbLocator` and set
+`org.apache.johnzon.websocket.jsonb.JsonbLocator.jsonb` to your `Jsonb` instance.
+
+[#json-p-endpoints]
+== JSON-P endpoints
+
+Specify the codecs in `@ClientEndpoint` and `@ServerEndpoint`, or use
+`EndpointConfig` for programmatic registration.
+
+[source,java]
+----
+@ClientEndpoint(
+        encoders = JsrObjectEncoder.class,
+        decoders = JsrObjectDecoder.class)
+public class JsrClientEndpointImpl {
+    @OnMessage
+    public void on(final JsonObject message) {
+        // ...
+    }
+}
+
+@ServerEndpoint(value = "/my-server",
+        encoders = JsrObjectEncoder.class,
+        decoders = JsrObjectDecoder.class)
+public class JsrServerEndpointImpl {
+    @OnMessage
+    public void on(final JsonObject message) {
+        // ...
+    }
+}
+----
+
+[#mapper-endpoints]
+== Mapper endpoints
+
+On the server, Johnzon infers the message type from the `@OnMessage` method.
+
+[source,java]
+----
+@ServerEndpoint(value = "/server",
+        encoders = JohnzonTextEncoder.class,
+        decoders = JohnzonTextDecoder.class)
+public class ServerEndpointImpl {
+    @OnMessage
+    public void on(final Session session, final Message message) {
+        // ...
+    }
+}
+----
+
+On the client, extend `JohnzonTextDecoder` and pass the expected message class
+to the constructor.
+
+[source,java]
+----
+@ClientEndpoint(
+        encoders = JohnzonTextEncoder.class,
+        decoders = ClientEndpointImpl.MessageDecoder.class)
+public class ClientEndpointImpl {
+    @OnMessage
+    public void on(final Message message) {
+        // ...
+    }
+
+    public static class MessageDecoder extends JohnzonTextDecoder {
+        public MessageDecoder() {
+            super(Message.class);
+        }
+    }
+}
+----

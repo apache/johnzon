@@ -1,0 +1,109 @@
+= Core (JSON-P)
+:description: Read JSON as a tree or stream events with the JSON-P 2.1 API.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+Use `JsonReader` and `JsonWriter` to work with a complete JSON object or array.
+For documents too large to keep in memory, use `JsonParser` and `JsonGenerator`
+to process one event at a time. Both APIs are part of JSON-P 2.1.
+
+Add link:{root}/docs/#add-johnzon-to-your-build[Johnzon Core and the JSON-P API] to your build.
+This example reads the title without building a tree.
+
+[source,java]
+----
+var input = new StringReader("{\"title\":\"Dune\"}");
+try (var parser = Json.createParser(input)) {
+    while (parser.hasNext()) {
+        if (parser.next() == JsonParser.Event.KEY_NAME
+                && "title".equals(parser.getString())
+                && parser.next() == JsonParser.Event.VALUE_STRING) {
+            System.out.println(parser.getString());
+        }
+    }
+}
+----
+
+[#factory-configuration]
+== Factory configuration
+
+Pass a map of settings when creating a factory. Reuse the factory for
+readers, parsers or generators that share those settings.
+
+[#jsongeneratorfactory]
+=== JsonGeneratorFactory
+
+Enable indentation with `JsonGenerator.PRETTY_PRINTING`. The second entry
+sets the generator’s character buffer size.
+
+[source,java]
+----
+var factory = Json.createGeneratorFactory(Map.of(
+    JsonGenerator.PRETTY_PRINTING, true,
+    "org.apache.johnzon.default-char-buffer-generator", 8192
+));
+----
+
+[cols="3*",options="header"]
+|===
+| Property | Type | Effect
+| `org.apache.johnzon.encoding` | String or Charset | Character encoding for output streams. Defaults to UTF-8.
+| `org.apache.johnzon.buffer-strategy` | String | Reuse buffers from a pool (`QUEUE`, the default), keep one per thread (`THREAD_LOCAL`), allocate per call (`BY_INSTANCE`), or share one buffer (`SINGLETON`).
+| `org.apache.johnzon.default-char-buffer-generator` | int | Generator buffer length in characters. Must be positive. Defaults to 65,536.
+| `org.apache.johnzon.boundedoutputstreamwriter` | int | A positive value sets the buffer size for Johnzon’s bounded writer. Otherwise the generator uses `OutputStreamWriter`.
+|===
+
+The generator flushes less often with a larger character buffer. When writing to
+an output stream, the bounded writer reserves extra space for character encoding.
+Use `QUEUE` for pooled buffers. `BY_INSTANCE` allocates a fresh buffer for each
+use. `SINGLETON` shares a single buffer and cannot grow on overflow.
+
+[#jsonparserfactory-and-jsonreaderfactory]
+=== JsonParserFactory and JsonReaderFactory
+
+Set `org.apache.johnzon.max-string-length` on the factory to limit the number
+of characters in a JSON string. The default is 262144.
+
+In the development branch, `org.apache.johnzon.max-number-length` also limits
+a JSON number to 1000 characters by default, including the sign, decimal point
+and exponent. Set a positive integer in the factory configuration or use the
+same system property to change the default. See link:{root}/security/#biginteger-and-bigdecimal[numeric limits].
+
+[#json-pointer-and--]
+== JSON Pointer and `/-`
+
+Use `/-` to append an element to an array. To read, replace or remove the last
+element, give its numeric index.
+
+[source,java]
+----
+var titles = Json.createArrayBuilder().add("Dune").build();
+var updated = Json.createPointer("/-").add(titles, Json.createValue("Solaris"));
+// ["Dune","Solaris"]
+----
+
+Johnzon 1.x also accepted `/-` for operations on the last element unless you
+installed `johnzon-jsonp-strict`. Since 2.0, Core enforces the JSON-P rules
+and the separate strict module is no longer available.
+
+On the 1.x line, use `org.apache.johnzon:johnzon-jsonp-strict` at the same
+version as Core to restrict `/-` to addition. In versions with the
+`JsonPointerFactory` service, a custom implementation with a higher ordinal
+takes precedence over the built-in factory.

@@ -31,7 +31,6 @@
   <properties>
     <tomcat.version>10.1.19</tomcat.version>
     <tomee.version>9.0.0</tomee.version>
-    <staging.directory>${project.parent.reporting.outputDirectory}</staging.directory>
   </properties>
 
   <dependencies>
