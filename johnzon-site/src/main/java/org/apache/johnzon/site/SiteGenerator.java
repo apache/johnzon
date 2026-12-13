@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import jakarta.json.Json;
@@ -37,13 +37,10 @@ import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
-import org.asciidoctor.Asciidoctor;
-import org.asciidoctor.Attributes;
-import org.asciidoctor.Options;
-import org.asciidoctor.SafeMode;
-import org.asciidoctor.ast.Document;
-import org.asciidoctor.ast.Section;
-import org.asciidoctor.ast.StructuralNode;
+import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
 
 public final class SiteGenerator {
     private static final String SITE_URL = "https://johnzon.apache.org/";
@@ -84,20 +81,28 @@ public final class SiteGenerator {
         final Path content = source.resolve("content");
         final Map<String, Map<String, Object>> pages = new LinkedHashMap<>();
         final JsonArrayBuilder index = Json.createArrayBuilder();
-        final Options options = Options.builder().safe(SafeMode.SECURE).sourcemap(true)
-                .attributes(Attributes.builder().attribute("root", root).attribute("javadoc", javadoc)
-                        .attribute("idprefix", "").attribute("idseparator", "-").build()).build();
-        try (Asciidoctor asciidoc = Asciidoctor.Factory.create(); Stream<Path> paths = Files.walk(content)) {
-            for (final Path path : paths.filter(p -> p.toString().endsWith(".adoc")).sorted().collect(Collectors.toList())) {
+        final Map<String, String> attributes = Map.of("root", root, "javadoc", javadoc,
+                "idprefix", "", "idseparator", "-", "noheader", "true");
+        final Parser parser = new Parser(new Parser.Configuration().setGlobalAttributes(attributes));
+        final Parser.ParserContext context = new Parser.ParserContext((ref, encoding) -> Optional.empty());
+        final var rendering = new AsciidoctorLikeHtmlRenderer.Configuration().setAttributes(attributes)
+                .setSectionTag("section").setSectionIdOnTitle(true).setSkipSectionBody(true);
+        try (Stream<Path> paths = Files.walk(content)) {
+            for (final Path path : paths.filter(p -> p.toString().endsWith(".adoc")).sorted().toList()) {
                 final String uri = content.relativize(path).toString().replace('\\', '/').replaceFirst("\\.adoc$", "/");
                 final String text = Files.readString(path)
                         .replace("{release}", config.get("release"))
                         .replace("{jsonp-version}", config.get("jsonp"))
                         .replace("{jsonb-version}", config.get("jsonb"));
-                final Document doc = asciidoc.load(text, options);
-                final List<Map<String, Object>> sections = sections(doc, text, root + "/" + uri, index);
-                pages.put(uri, Map.of("uri", uri, "title", doc.getDoctitle(), "description", doc.getAttribute("description", ""),
-                        "body", doc.convert(), "sections", sections));
+                final var doc = parser.parse(text, context);
+                final var renderer = new AsciidoctorLikeHtmlRenderer(rendering);
+                renderer.visit(doc);
+                // The renderer adds a newline after inline links, even before punctuation.
+                final String body = renderer.result().replace("</a>\n", "</a>");
+                final String title = doc.header().title();
+                pages.put(uri, Map.of("uri", uri, "title", title,
+                        "description", doc.header().attributes().getOrDefault("description", ""),
+                        "body", body, "sections", sections(body, title, root + "/" + uri, index)));
             }
         }
 
@@ -130,35 +135,33 @@ public final class SiteGenerator {
         Files.writeString(output.resolve("search.json"), index.build().toString());
     }
 
-    // Use the same section IDs and source boundaries for navigation and full-text search.
-    private static List<Map<String, Object>> sections(final Document doc, final String text, final String url, final JsonArrayBuilder index) {
+    // Build navigation and search from the headings and text readers actually see.
+    private static List<Map<String, Object>> sections(final String body, final String page, final String url, final JsonArrayBuilder index) {
         final List<Map<String, Object>> toc = new ArrayList<>();
-        final List<String> lines = text.lines().collect(Collectors.toList());
-        final List<StructuralNode> headings = doc.findBy(Map.of()).stream()
-                .filter(node -> node instanceof Section && node.getId() != null).collect(Collectors.toList());
-        int start = 0;
+        final StringBuilder text = new StringBuilder();
         String anchor = "";
-        String title = doc.getDoctitle();
-        for (final StructuralNode heading : headings) {
-            final int line = heading.getSourceLocation().getLineNumber();
-            addEntry(index, title, url + anchor, lines.subList(start, line - 1));
-            start = line;
-            anchor = "#" + heading.getId();
-            title = doc.getDoctitle() + " · " + heading.getTitle();
-            toc.add(Map.of("id", heading.getId(), "level", heading.getLevel(), "title", heading.getTitle()));
+        String title = page;
+        final Element content = Jsoup.parseBodyFragment(body).body();
+        content.select("section").unwrap();
+        for (final Element block : content.children()) {
+            if (block.tagName().matches("h[2-6]")) {
+                addEntry(index, title, url + anchor, text);
+                text.setLength(0);
+                anchor = "#" + block.id();
+                title = page + " · " + block.text();
+                final int level = Integer.parseInt(block.tagName().substring(1)) - 1;
+                toc.add(Map.of("id", block.id(), "level", level, "title", block.html()));
+            } else {
+                text.append(block.text()).append(' ');
+            }
         }
-        addEntry(index, title, url + anchor, lines.subList(start, lines.size()));
+        addEntry(index, title, url + anchor, text);
         return toc;
     }
 
-    private static void addEntry(final JsonArrayBuilder index, final String title, final String url, final List<String> lines) {
-        final String text = String.join("\n", lines).replaceAll("(?s)////.*?////", "")
-                .replaceAll("(?m)^(\\[.*\\]|\\+{4}|<!--.*-->|----|\\|===)$", "")
-                .replaceAll("(?m)^(= |:description: ).*$", "")
-                .replaceAll("(?:link:|mailto:|https?://)[^\\s\\[]+\\[([^\\]]+)\\]", "$1")
-                .replaceAll("(?m)^[-*] ", "").replaceAll("\\*([^*\\n]+)\\*", "$1")
-                .replace("`", "").replaceAll("[|\\s]+", " ").trim();
-        index.add(Json.createObjectBuilder().add("title", title.replaceAll("<[^>]+>", "")).add("text", text).add("url", url));
+    private static void addEntry(final JsonArrayBuilder index, final String title, final String url, final StringBuilder text) {
+        index.add(Json.createObjectBuilder().add("title", title)
+                .add("text", text.toString().replaceAll("\\s+", " ").trim()).add("url", url));
     }
 
     private static void render(final Template layout, final Map<String, Object> model, final String template, final Path file)
@@ -172,7 +175,7 @@ public final class SiteGenerator {
 
     private static void copyAssets(final Path assets, final Path output) throws IOException {
         try (Stream<Path> paths = Files.walk(assets)) {
-            for (final Path path : paths.filter(Files::isRegularFile).collect(Collectors.toList())) {
+            for (final Path path : paths.filter(Files::isRegularFile).toList()) {
                 final Path target = output.resolve(assets.relativize(path));
                 Files.createDirectories(target.getParent());
                 Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING);

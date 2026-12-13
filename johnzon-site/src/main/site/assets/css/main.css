@@ -364,8 +364,8 @@ td code { background: none; padding: 0; overflow-wrap: normal; }
 .prose h2 { font-size: 1.6rem; margin: 2.6rem 0 1rem; }
 .prose h3 { font-size: 1.25rem; margin: 2rem 0 .7rem; }
 .prose h4 { font-size: 1.1rem; margin: 1.5rem 0 .65rem; }
-.prose p, .prose ul, .prose ol { margin-bottom: 1.1rem; }
-.prose p a, .prose li a { text-decoration: underline; text-decoration-color: light-dark(#91bfd5, #48789c); }
+.prose :is(p, .paragraph, ul, ol) { margin-bottom: 1.1rem; }
+.prose :is(p, .paragraph, li) a { text-decoration: underline; text-decoration-color: light-dark(#91bfd5, #48789c); }
 .prose a:hover { text-decoration-color: currentColor; }
 .prose ul, .prose ol { padding-left: 1.4rem; }
 .prose li { margin-bottom: .45rem; }

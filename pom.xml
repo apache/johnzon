@@ -70,7 +70,6 @@
     <module>johnzon-jsonschema</module>
     <module>johnzon-osgi</module>
     <module>johnzon-jsonlogic</module>
-    <module>johnzon-site</module>
   </modules>
 
   <dependencyManagement>
@@ -792,6 +791,16 @@
                 --add-opens=java.base/java.lang=ALL-UNNAMED
             </arquillian.jvm.args>
         </properties>
+    </profile>
+
+    <profile>
+        <id>jdk17+</id>
+        <activation>
+            <jdk>[17,)</jdk>
+        </activation>
+        <modules>
+            <module>johnzon-site</module>
+        </modules>
     </profile>
 
     <profile>

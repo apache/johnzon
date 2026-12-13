@@ -91,7 +91,7 @@ if (destination) {
   location.replace(new URL(destination, document.querySelector('.brand').href));
 }
 
-// Enhance the standard Asciidoctor listings with the same copy control as the examples.
+// Enhance the AsciiDoc listings with the same copy control as the examples.
 for (const listing of document.querySelectorAll('.listingblock')) {
   const code = listing.querySelector('pre code');
   if (!code) continue;
@@ -106,7 +106,7 @@ for (const listing of document.querySelectorAll('.listingblock')) {
 
 /* Highlight code locally. Keep a span per line for field matching and line numbers. */
 for (const code of document.querySelectorAll('pre code')) {
-  const language = code.className.replace('language-', '');
+  const language = code.dataset.lang || code.className.replace('language-', '');
   const grammar = window.Prism?.languages[language];
   const text = code.textContent.trimEnd();
   if (code.closest('.panes, .examples')) {

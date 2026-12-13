@@ -94,6 +94,31 @@ class SiteGeneratorTest {
         }
     }
 
+    @Test
+    void preservesInlineCodeAndListingLanguages() {
+        final Document core = pages.get(output.resolve("docs/core/index.html"));
+        assertEquals("/-", core.selectFirst(".section-links a[href='#json-pointer-and--'] code").text());
+        assertTrue(core.select(".listingblock pre code[data-lang=java]").text().contains("JsonGenerator.PRETTY_PRINTING"));
+        final Document jaxrs = pages.get(output.resolve("docs/jaxrs/index.html"));
+        assertTrue(jaxrs.select("article code").eachText().contains("*/*+json"));
+    }
+
+    @Test
+    void indexesCodeAndTablesUnderTheNearestHeading() throws IOException {
+        final Map<String, String> text = new HashMap<>();
+        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("search.json")))) {
+            for (final JsonObject entry : reader.readArray().getValuesAs(JsonObject.class)) {
+                text.put(entry.getString("url"), entry.getString("text"));
+            }
+        }
+        final String core = "/preview/docs/core/#";
+        final String generator = text.get(core + "jsongeneratorfactory");
+        assertTrue(generator.contains("Json.createGeneratorFactory"));
+        assertTrue(generator.contains("org.apache.johnzon.buffer-strategy"));
+        assertFalse(text.get(core + "factory-configuration").contains("Json.createGeneratorFactory"));
+        assertTrue(text.get("/preview/security/#reporting-a-vulnerability").contains("security@apache.org."));
+    }
+
     private void checkLink(final String link, final String source) {
         assertFalse(link.isEmpty(), "Invalid URL in " + source);
         final URI uri = URI.create(link);

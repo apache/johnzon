@@ -30,8 +30,9 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory johnzon-site/target/sit
 Open <http://127.0.0.1:8080/>. Rebuild after edits. The server can stay
 running while Maven replaces the files.
 
-The site module participates in the normal reactor so its Java code and
-templates are tested alongside Johnzon. Tests render to a temporary directory
+The site uses Yupiik’s `asciidoc-java` to render AsciiDoc. It requires JDK 17,
+so Maven includes the site module in the reactor on JDK 17 and later.
+The Johnzon libraries still target Java 11. Tests render to a temporary directory
 with fixed version data. Only the `website` profile writes the public site
 and contacts Apache Downloads. Maven skips install and deploy for this module.
 
