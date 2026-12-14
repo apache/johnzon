@@ -20,7 +20,9 @@
 
 ## Build and preview
 
-From the repository root, use Maven with JDK 17 or 21.
+Building Johnzon requires JDK 17 or later. The libraries still target Java 11.
+Maven builds the site module as part of the regular reactor. Run these commands
+from the repository root.
 
 ```sh
 mvn -Pwebsite -pl johnzon-site -am clean verify
@@ -30,11 +32,10 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory johnzon-site/target/sit
 Open <http://127.0.0.1:8080/>. Rebuild after edits. The server can stay
 running while Maven replaces the files.
 
-The site uses Yupiik’s `asciidoc-java` to render AsciiDoc. It requires JDK 17,
-so Maven includes the site module in the reactor on JDK 17 and later.
-The Johnzon libraries still target Java 11. Tests render to a temporary directory
-with fixed version data. Only the `website` profile writes the public site
-and contacts Apache Downloads. Maven skips install and deploy for this module.
+The site uses Yupiik’s `asciidoc-java` to render AsciiDoc. Tests render to a
+temporary directory with fixed version data. Only the `website` profile writes
+the public site and contacts Apache Downloads. Maven skips install and deploy
+for this module.
 
 ## Edit the site
 
