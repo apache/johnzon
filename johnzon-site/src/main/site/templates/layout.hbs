@@ -36,10 +36,10 @@
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
     } catch { /* Storage may be disabled. */ }
   </script>
-  <link rel="stylesheet" href="{{root}}/css/main.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{root}}/img/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="{{root}}/img/favicon-16x16.png">
-  <link rel="shortcut icon" href="{{root}}/favicon.ico">
+  <link rel="stylesheet" href="/main.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
 </head>
 <body{{#if home}} class="home"{{/if}}>
 {{> icons}}
@@ -47,7 +47,7 @@
 <header class="site-header">
   <nav class="site-nav container" aria-label="Main">
     <a class="brand" href="{{root}}/">
-      <img src="{{root}}/img/asf.svg" width="1000" height="525" alt="The ASF — Apache Johnzon home">
+      <img src="/img/asf.svg" width="1000" height="525" alt="The ASF — Apache Johnzon home">
     </a>
     <ul class="nav-links">
       {{#each navigation}}
@@ -60,7 +60,7 @@
     <button class="theme-toggle" type="button" aria-label="Dark theme">
       {{> icon name="moon"}}{{> icon name="sun"}}
     </button>
-    <a class="github" href="https://github.com/apache/johnzon" aria-label="Apache Johnzon on GitHub"><img src="{{root}}/vendor/github/GitHub_Invertocat_Black.svg" width="98" height="96" alt=""></a>
+    <a class="github" href="https://github.com/apache/johnzon" aria-label="Apache Johnzon on GitHub"></a>
     <button class="menu-open" aria-controls="site-menu" aria-haspopup="dialog">Menu {{> icon name="menu"}}</button>
   </nav>
 </header>
@@ -133,7 +133,7 @@
       </nav>
     </div>
     <div class="footer-legal">
-      <img src="{{root}}/img/feather.svg" alt="ASF oak leaf">
+      <img src="/img/feather.svg" alt="ASF oak leaf">
       <p class="trademark">
         Copyright © 2014–{{year}} The Apache Software Foundation, licensed under the
         <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.<br>
@@ -145,12 +145,6 @@
   </div>
 </footer>
 
-<script src="{{root}}/vendor/prism/prism-core.min.js" data-manual defer></script>
-<script src="{{root}}/vendor/prism/prism-markup.min.js" data-manual defer></script>
-<script src="{{root}}/vendor/prism/prism-clike.min.js" data-manual defer></script>
-<script src="{{root}}/vendor/prism/prism-java.min.js" data-manual defer></script>
-<script src="{{root}}/vendor/prism/prism-json.min.js" data-manual defer></script>
-<script src="{{root}}/vendor/prism/prism-kotlin.min.js" data-manual defer></script>
-<script src="{{root}}/js/site.js" defer></script>
+<script type="module" src="/site.js"></script>
 </body>
 </html>

@@ -19,28 +19,28 @@
 /* ---------- fonts ---------- */
 @font-face {
   font-family: "Open Sans";
-  src: url("../vendor/open-sans/open-sans-latin-400-normal.woff2") format("woff2");
+  src: url("@fontsource/open-sans/files/open-sans-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Open Sans";
-  src: url("../vendor/open-sans/open-sans-latin-400-italic.woff2") format("woff2");
+  src: url("@fontsource/open-sans/files/open-sans-latin-400-italic.woff2") format("woff2");
   font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
   font-family: "Open Sans";
-  src: url("../vendor/open-sans/open-sans-latin-600-normal.woff2") format("woff2");
+  src: url("@fontsource/open-sans/files/open-sans-latin-600-normal.woff2") format("woff2");
   font-weight: 600; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Open Sans";
-  src: url("../vendor/open-sans/open-sans-latin-700-normal.woff2") format("woff2");
+  src: url("@fontsource/open-sans/files/open-sans-latin-700-normal.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap;
 }
 
 @font-face {
   font-family: "DM Sans";
-  src: url("../vendor/dm-sans/dm-sans-latin-standard-normal.woff2") format("woff2");
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2") format("woff2");
   font-weight: 100 1000;
   font-display: swap;
 }
@@ -106,7 +106,11 @@ h2 { font-size: clamp(2rem, 3.15vw, 2.85rem); }
 .search-open .icon { width: 17px; }
 kbd { font: 500 .8rem var(--display); color: var(--quiet); background: var(--canvas); border: 1px solid var(--edge); border-radius: .28rem; width: 1.35rem; padding: 1px; margin-left: 2.7rem; }
 .github { display: grid; place-items: center; min-height: 2.65rem; }
-.github img { display: block; width: 1.5rem; height: auto; filter: invert(var(--github-invert, 0)); }
+.github::before {
+  content: ""; width: 1.5rem; height: 1.5rem;
+  background: url("@primer/octicons/build/svg/mark-github-24.svg?no-inline") center / contain no-repeat;
+  filter: invert(var(--github-invert, 0));
+}
 .theme-toggle {
   flex: none; width: 2.75rem; height: 2.75rem; margin-inline: -.65rem;
   border-radius: 50%; color: var(--ink);
@@ -381,8 +385,6 @@ td code { background: none; padding: 0; overflow-wrap: normal; }
 .next-link { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--edge); justify-content: flex-end; }
 .toc { margin-bottom: 1.5rem; font-size: .94rem; }
 .toc summary { cursor: pointer; color: var(--blue); font-weight: 600; }
-.toc nav > ul { margin-top: .5rem; }
-.toc ul { margin-bottom: 0; }
 
 /* Footer */
 .site-footer { background: light-dark(#071b32, #08111d); color: #b7c8da; font-size: .9rem; }

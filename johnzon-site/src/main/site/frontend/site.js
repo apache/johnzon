@@ -16,6 +16,16 @@
   specific language governing permissions and limitations
   under the License.
 */
+import Prism from 'prismjs/components/prism-core.js';
+import 'prismjs/components/prism-markup.js';
+import 'prismjs/components/prism-clike.js';
+import 'prismjs/components/prism-java.js';
+import 'prismjs/components/prism-json.js';
+import 'prismjs/components/prism-kotlin.js';
+
+// The binding demo highlights each line separately for field matching.
+Prism.manual = true;
+
 const themeToggle = document.querySelector('.theme-toggle');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 function syncThemeButton() {
@@ -107,7 +117,7 @@ for (const listing of document.querySelectorAll('.listingblock')) {
 /* Highlight code locally. Keep a span per line for field matching and line numbers. */
 for (const code of document.querySelectorAll('pre code')) {
   const language = code.dataset.lang || code.className.replace('language-', '');
-  const grammar = window.Prism?.languages[language];
+  const grammar = Prism.languages[language];
   const text = code.textContent.trimEnd();
   if (code.closest('.panes, .examples')) {
     code.replaceChildren();

@@ -83,7 +83,7 @@ class SiteGeneratorTest {
                 checkLink(element.absUrl(attribute), page.baseUri());
             }
         }
-        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("search.json")))) {
+        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("public/search.json")))) {
             final Set<String> urls = new HashSet<>();
             for (final JsonObject entry : reader.readArray().getValuesAs(JsonObject.class)) {
                 final String url = entry.getString("url");
@@ -119,7 +119,7 @@ class SiteGeneratorTest {
     @Test
     void indexesCodeAndTablesUnderTheNearestHeading() throws IOException {
         final Map<String, String> text = new HashMap<>();
-        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("search.json")))) {
+        try (JsonReader reader = Json.createReader(Files.newBufferedReader(output.resolve("public/search.json")))) {
             for (final JsonObject entry : reader.readArray().getValuesAs(JsonObject.class)) {
                 text.put(entry.getString("url"), entry.getString("text"));
             }
@@ -143,14 +143,19 @@ class SiteGeneratorTest {
             return;
         }
         final String message = source + " links to " + link;
-        assertTrue(link.startsWith(BASE), message);
-        final String path = uri.getPath().substring(URI.create(BASE).getPath().length());
-        // A normal reactor build renders the templates without downloading third-party assets.
-        final boolean vendor = path.startsWith("vendor/");
-        if (vendor && !Files.isDirectory(WEBSITE.resolve("vendor"))) {
+        // Vite resolves source assets from the project root and applies the site prefix later.
+        final String asset = uri.getPath().substring(1);
+        if (asset.equals("site.js") || asset.equals("main.css")) {
+            assertTrue(Files.isRegularFile(Path.of("src/main/site/frontend", asset)), message);
             return;
         }
-        final Path root = vendor ? WEBSITE : output;
+        if (asset.startsWith("img/") || asset.equals("favicon.ico")) {
+            assertTrue(Files.isRegularFile(Path.of("src/main/site/assets", asset)), message);
+            return;
+        }
+        assertTrue(link.startsWith(BASE), message);
+        final String path = uri.getPath().substring(URI.create(BASE).getPath().length());
+        final Path root = path.equals("search.json") ? output.resolve("public") : output;
         final Path file = root.resolve(path.endsWith("/") || path.isEmpty() ? path + "index.html" : path);
         assertTrue(Files.isRegularFile(file), message);
         if (uri.getFragment() != null) {
@@ -162,9 +167,9 @@ class SiteGeneratorTest {
     void onlyCanonicalPagesAppearInTheSitemap(@TempDir final Path production) throws Exception {
         SiteGenerator.generate(Path.of("src/main/site"), production, "/", "/apidocs/index.html", CONFIG);
         final String origin = "https://johnzon.apache.org/";
-        assertEquals("Sitemap: " + origin + "sitemap.xml", Files.readString(production.resolve("robots.txt")).trim());
-        assertFalse(Files.exists(output.resolve("sitemap.xml")));
-        assertFalse(Files.exists(output.resolve("robots.txt")));
+        assertEquals("Sitemap: " + origin + "sitemap.xml", Files.readString(production.resolve("public/robots.txt")).trim());
+        assertFalse(Files.exists(output.resolve("public/sitemap.xml")));
+        assertFalse(Files.exists(output.resolve("public/robots.txt")));
         final Set<String> canonical = new HashSet<>();
         final Set<String> titles = new HashSet<>();
         final Set<String> descriptions = new HashSet<>();
@@ -184,7 +189,7 @@ class SiteGeneratorTest {
             final String description = page.selectFirst("meta[name=description]").attr("content");
             assertTrue(!description.isBlank() && descriptions.add(description), url);
         }
-        final Document sitemap = Jsoup.parse(Files.readString(production.resolve("sitemap.xml")), "", Parser.xmlParser());
+        final Document sitemap = Jsoup.parse(Files.readString(production.resolve("public/sitemap.xml")), "", Parser.xmlParser());
         final List<String> urls = sitemap.select("urlset > url > loc").eachText();
         assertEquals(canonical, new HashSet<>(urls));
         assertEquals(canonical.size(), urls.size());
@@ -213,35 +218,55 @@ class SiteGeneratorTest {
     }
 
     @Test
-    void loadsPrismInDependencyOrderBeforeTheSiteScript() {
-        final Document home = pages.get(output.resolve("index.html"));
-        final List<String> scripts = home.select("script[defer][src]").eachAttr("src");
-        final String prism = "/preview/vendor/prism/prism-";
-        assertEquals(List.of(prism + "core.min.js", prism + "markup.min.js", prism + "clike.min.js",
-                prism + "java.min.js", prism + "json.min.js", prism + "kotlin.min.js", "/preview/js/site.js"), scripts);
-        assertTrue(home.selectFirst("script[src]").hasAttr("data-manual"));
+    void viteBundlesTheRenderedPagesAndTheirAssets() throws IOException {
+        assumeTrue(Files.isDirectory(WEBSITE), "Requires the website profile");
+        final Document home = Jsoup.parse(Files.readString(WEBSITE.resolve("index.html")));
+        final String base = home.selectFirst("a.brand").attr("href");
+        final String script = home.selectFirst("script[type=module][src]").attr("src");
+        final String stylesheet = home.selectFirst("link[rel=stylesheet]").attr("href");
+        assertTrue(script.matches(base + "assets/site-[\\w-]+\\.js"), script);
+        assertTrue(stylesheet.matches(base + "assets/main-[\\w-]+\\.css"), stylesheet);
+
+        for (final Path path : pages.keySet()) {
+            final Document page = Jsoup.parse(Files.readString(WEBSITE.resolve(output.relativize(path))));
+            if (page.selectFirst("meta[http-equiv=refresh]") != null) {
+                continue;
+            }
+            assertEquals(List.of(script), page.select("script[src]").eachAttr("src"), path.toString());
+            assertEquals(List.of(stylesheet), page.select("link[rel=stylesheet]").eachAttr("href"), path.toString());
+            for (final Element image : page.select("img[src], link[rel~=icon]")) {
+                final String url = image.hasAttr("src") ? image.attr("src") : image.attr("href");
+                assertTrue(url.startsWith(base) && Files.isRegularFile(WEBSITE.resolve(url.substring(base.length()))), url);
+            }
+        }
+
+        final Path css = WEBSITE.resolve(stylesheet.substring(base.length()));
+        final Set<Path> expected = new HashSet<>(List.of(css, WEBSITE.resolve(script.substring(base.length()))));
+        final var urls = Pattern.compile("url\\([\"']?([^\"')]+)[\"']?\\)").matcher(Files.readString(css));
+        while (urls.find()) {
+            final String url = urls.group(1);
+            assertTrue(url.matches(base + "assets/.+-[\\w-]+\\.(woff2|svg)"), url);
+            expected.add(WEBSITE.resolve(url.substring(base.length())));
+        }
+        assertTrue(Files.isRegularFile(WEBSITE.resolve("search.json")));
+        assertEquals(5, expected.stream().filter(p -> p.toString().endsWith(".woff2")).count());
+        assertTrue(expected.stream().anyMatch(p -> p.getFileName().toString().startsWith("mark-github-24-")));
+        try (Stream<Path> files = Files.list(WEBSITE.resolve("assets"))) {
+            assertEquals(expected, files.collect(Collectors.toSet()));
+        }
     }
 
     @Test
-    void vendorFilesMatchTheSiteAndIncludeTheirLicenses() throws IOException {
-        final Path vendor = WEBSITE.resolve("vendor");
-        assumeTrue(Files.isDirectory(vendor), "Requires the website profile");
-        final Set<Path> expected = new HashSet<>();
-        for (final Element asset : pages.get(output.resolve("index.html")).select("[src^=/preview/vendor/]")) {
-            expected.add(WEBSITE.resolve(asset.attr("src").substring("/preview/".length())));
-        }
-        final String styles = Files.readString(output.resolve("css/main.css"));
-        final var fonts = Pattern.compile("url\\(\"([^\"]+\\.woff2)\"\\)").matcher(styles);
-        while (fonts.find()) {
-            expected.add(WEBSITE.resolve("css").resolve(fonts.group(1)).normalize());
-        }
-        for (final String name : List.of("open-sans", "dm-sans", "prism")) {
-            final Path license = vendor.resolve(name).resolve("LICENSE");
-            assertTrue(Files.readString(license).contains("prism".equals(name) ? "MIT LICENSE" : "SIL Open Font License"));
-            expected.add(license);
-        }
-        try (Stream<Path> files = Files.walk(vendor)) {
-            assertEquals(expected, files.filter(Files::isRegularFile).collect(Collectors.toSet()));
+    void includesLicensesForTheBundledDependencies() throws IOException {
+        assumeTrue(Files.isDirectory(WEBSITE), "Requires the website profile");
+        final Map<String, String> licenses = Map.of(
+                "@fontsource/open-sans", "SIL Open Font License",
+                "@fontsource-variable/dm-sans", "SIL Open Font License",
+                "@primer/octicons", "MIT License",
+                "prismjs", "MIT LICENSE");
+        for (final var entry : licenses.entrySet()) {
+            final Path license = WEBSITE.resolve("vendor").resolve(entry.getKey()).resolve("LICENSE");
+            assertTrue(Files.readString(license).contains(entry.getValue()), license.toString());
         }
     }
 

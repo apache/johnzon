@@ -91,74 +91,85 @@
     <profile>
       <id>website</id>
       <properties>
-        <site.output>${project.build.directory}/site</site.output>
+        <frontend.directory>${project.build.directory}/frontend</frontend.directory>
       </properties>
       <build>
         <plugins>
           <plugin>
-            <groupId>io.github.download-maven-plugin</groupId>
-            <artifactId>download-maven-plugin</artifactId>
-            <version>2.2.0</version>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-resources-plugin</artifactId>
+            <executions>
+              <!-- Keep node_modules out of the source tree and release archives. -->
+              <execution>
+                <id>stage-frontend</id>
+                <phase>initialize</phase>
+                <goals><goal>copy-resources</goal></goals>
+                <configuration>
+                  <outputDirectory>${frontend.directory}</outputDirectory>
+                  <resources>
+                    <resource>
+                      <directory>${project.basedir}</directory>
+                      <includes>
+                        <include>package*.json</include>
+                        <include>vite.config.js</include>
+                      </includes>
+                    </resource>
+                    <resource>
+                      <directory>src/main/site/frontend</directory>
+                    </resource>
+                  </resources>
+                </configuration>
+              </execution>
+              <execution>
+                <id>stage-public-assets</id>
+                <phase>process-resources</phase>
+                <goals><goal>copy-resources</goal></goals>
+                <configuration>
+                  <outputDirectory>${frontend.directory}/public</outputDirectory>
+                  <resources>
+                    <resource>
+                      <directory>src/main/site/assets</directory>
+                    </resource>
+                    <resource>
+                      <directory>${frontend.directory}/node_modules</directory>
+                      <targetPath>vendor</targetPath>
+                      <includes>
+                        <include>@fontsource/open-sans/LICENSE</include>
+                        <include>@fontsource-variable/dm-sans/LICENSE</include>
+                        <include>@primer/octicons/LICENSE</include>
+                        <include>prismjs/LICENSE</include>
+                      </includes>
+                    </resource>
+                  </resources>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>com.github.eirslett</groupId>
+            <artifactId>frontend-maven-plugin</artifactId>
+            <version>2.0.2</version>
             <configuration>
-              <unpack>true</unpack>
-              <alwaysVerifyChecksum>true</alwaysVerifyChecksum>
-              <fileMappers>
-                <fileMapper implementation="org.codehaus.plexus.components.io.filemappers.FlattenFileMapper"/>
-              </fileMappers>
+              <workingDirectory>${frontend.directory}</workingDirectory>
+              <installDirectory>${project.build.directory}</installDirectory>
+              <nodeVersion>v24.24.0</nodeVersion>
             </configuration>
             <executions>
               <execution>
-                <id>open-sans</id>
-                <goals><goal>wget</goal></goals>
-                <configuration>
-                  <url>https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.1.tgz</url>
-                  <sha512>c250e43ca40cf6aac3f7c5bfed47de00cbf77c17015fc599a3e12a8452b878f442bc401ed4b10b4b3e8a27551061ae38c7d7d35cc04ea25419f25b06c7843947</sha512>
-                  <outputDirectory>${site.output}/vendor/open-sans</outputDirectory>
-                  <includes>
-                    <include>package/LICENSE</include>
-                    <include>package/files/open-sans-latin-400-normal.woff2</include>
-                    <include>package/files/open-sans-latin-400-italic.woff2</include>
-                    <include>package/files/open-sans-latin-600-normal.woff2</include>
-                    <include>package/files/open-sans-latin-700-normal.woff2</include>
-                  </includes>
-                </configuration>
+                <id>install-node</id>
+                <goals><goal>install-node-and-npm</goal></goals>
               </execution>
               <execution>
-                <id>dm-sans</id>
-                <goals><goal>wget</goal></goals>
-                <configuration>
-                  <url>https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz</url>
-                  <sha512>d0172b93313ccc6ffab52862d625c86761d745f953b60b4a202c5118e3a5b3ffa8c6b3a10d16c319d987bd121ee0363a5dc0d53fa7ee9084091814a6344ca07a</sha512>
-                  <outputDirectory>${site.output}/vendor/dm-sans</outputDirectory>
-                  <includes>package/LICENSE,package/files/dm-sans-latin-standard-normal.woff2</includes>
-                </configuration>
+                <id>npm-ci</id>
+                <goals><goal>npm</goal></goals>
+                <configuration><arguments>ci --ignore-scripts --no-audit --no-fund</arguments></configuration>
               </execution>
               <execution>
-                <id>prism</id>
-                <goals><goal>wget</goal></goals>
+                <id>vite-build</id>
+                <phase>generate-test-resources</phase>
+                <goals><goal>npm</goal></goals>
                 <configuration>
-                  <url>https://registry.npmjs.org/prismjs/-/prismjs-1.30.0.tgz</url>
-                  <sha512>0c4bd5d99176af6ffadd5fad2bc850beb4766469f5d2cac76d7be24e572fecaa73c3c8d688d4ea6d58233b7218f11c6bace505f153cc410172b18618bf4619c7</sha512>
-                  <outputDirectory>${site.output}/vendor/prism</outputDirectory>
-                  <includes>
-                    <include>package/LICENSE</include>
-                    <include>package/components/prism-core.min.js</include>
-                    <include>package/components/prism-markup.min.js</include>
-                    <include>package/components/prism-clike.min.js</include>
-                    <include>package/components/prism-java.min.js</include>
-                    <include>package/components/prism-json.min.js</include>
-                    <include>package/components/prism-kotlin.min.js</include>
-                  </includes>
-                </configuration>
-              </execution>
-              <execution>
-                <id>github</id>
-                <goals><goal>wget</goal></goals>
-                <configuration>
-                  <url>https://brand.github.com/GitHub_Logos.zip</url>
-                  <sha512>4ee3a8d81c186930bfff93818a87729404f155251338671fc9f91b6da92b4ba32096915c50332774be23c8c9759eb2f0fe44a493ed8c807ae312bf56a3852608</sha512>
-                  <outputDirectory>${site.output}/vendor/github</outputDirectory>
-                  <includes>GitHub Logos/SVG/GitHub_Invertocat_Black.svg</includes>
+                  <arguments>run build -- --base ${site.path} --outDir ../site --emptyOutDir</arguments>
                 </configuration>
               </execution>
             </executions>
@@ -170,13 +181,13 @@
             <executions>
               <execution>
                 <id>render-site</id>
-                <phase>package</phase>
+                <phase>process-classes</phase>
                 <goals><goal>java</goal></goals>
                 <configuration>
                   <mainClass>org.apache.johnzon.site.SiteGenerator</mainClass>
                   <arguments>
                     <argument>${project.basedir}/src/main/site</argument>
-                    <argument>${site.output}</argument>
+                    <argument>${frontend.directory}</argument>
                     <argument>${site.path}</argument>
                     <argument>${site.javadoc}</argument>
                     <argument>${jakarta-jsonp-api.version}</argument>

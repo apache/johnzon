@@ -21,8 +21,9 @@
 ## Build and preview
 
 Building Johnzon requires JDK 17 or later. The libraries still target Java 11.
-Maven builds the site module as part of the regular reactor. Run these commands
-from the repository root.
+Maven builds the site module as part of the regular reactor. Only the `website`
+profile installs Node.js and npm under `johnzon-site/target/` and builds the
+frontend. Run these commands from the repository root.
 
 ```sh
 mvn -Pwebsite -pl johnzon-site -am clean verify
@@ -52,10 +53,11 @@ for this module.
   The homepage and getting started guide share the installation examples.
   `BindingExamples` runs the four JSON-B configurations with the reactor’s
   Johnzon implementation.
-* CSS, JavaScript and the project logo live under `src/main/site/assets/`.
-  The site serves these resources locally.
+* Edit CSS and JavaScript in `src/main/site/frontend/`. The layout references
+  `/main.css` and `/site.js`. Vite rewrites those URLs and image paths for the
+  configured site prefix. Keep `{{root}}` on page links and the search index URL.
 * When moving a page, update the URL mappings in `SiteGenerator` and the old
-  section bookmarks in `assets/js/site.js`. `SiteGeneratorTest` checks internal
+  section bookmarks in `frontend/site.js`. `SiteGeneratorTest` checks internal
   links, assets, search results and heading IDs under a non-root path.
 
 `Releases` selects the highest stable 2.x and 1.x versions listed in
@@ -114,23 +116,28 @@ as a second argument creates the ASF layout.
 
 ## Third-party assets
 
-The `website` profile uses the [Download Maven Plugin](https://github.com/download-maven-plugin/download-maven-plugin)
-to cache archives, verify their SHA-512 checksums and extract only the selected
-files into `target/site/vendor/`. Each package has its own directory. The site
-serves these files locally and Johnzon releases exclude them. No Node
-installation is needed.
+The [Frontend Maven Plugin](https://github.com/eirslett/frontend-maven-plugin)
+runs `npm ci` in `target/frontend/`. Java renders the HTML there, then Vite
+processes every page and writes the finished site to `target/site/`. Separate
+script and stylesheet entries let browsers cache them independently. Vite
+adds content hashes to the script, stylesheet, fonts and GitHub mark.
 
-* [Open Sans](https://www.npmjs.com/package/@fontsource/open-sans) and
-  [DM Sans](https://www.npmjs.com/package/@fontsource-variable/dm-sans)
-  retain the SIL Open Font License 1.1 in `vendor/open-sans/LICENSE` and
-  `vendor/dm-sans/LICENSE`.
-* [PrismJS](https://www.npmjs.com/package/prismjs) retains the MIT license
-  in `vendor/prism/LICENSE`. When adding a language, include its component in
-  `pom.xml` and load it after its dependencies in `templates/layout.hbs`.
-* The unmodified black [GitHub Invertocat](https://brand.github.com/foundations/logo)
-  links to the project repository. GitHub owns the mark.
+The site serves all assets locally. Vite copies `public/` unchanged, including
+the contents of `src/main/site/assets/`, the search index, third-party licenses
+and, in production, `sitemap.xml` and `robots.txt`. Running `mvn clean` removes
+`node_modules` with the other build outputs.
 
-When updating a package, change the URL and SHA-512 digest together in
-`pom.xml`. Check the package against the npm registry's `dist.integrity`
-and use `shasum -a 512` for the hexadecimal digest. GitHub publishes its logo
-archive at an unversioned URL. Review upstream changes before updating its digest.
+* `frontend/main.css` references the five Latin WOFF2 files from Open Sans
+  and DM Sans. Maven copies both SIL Open Font Licenses to their respective
+  package directories under `vendor/`.
+* `frontend/site.js` imports Prism core and the grammars in dependency order.
+  Its MIT license is in `vendor/prismjs/LICENSE`.
+* Vite copies only the 24px GitHub mark from [Octicons](https://github.com/primer/octicons).
+  The package license is in `vendor/@primer/octicons/LICENSE`. GitHub owns the
+  mark and its [logo guidelines](https://brand.github.com/foundations/logo) apply.
+
+To update npm dependencies, edit `johnzon-site/package.json`. From `johnzon-site/`,
+run `npm install --package-lock-only --ignore-scripts` with the npm version
+bundled with the Node.js release pinned in `pom.xml`. Commit both manifests.
+When adding a dependency that ships on the site, include its license in the
+`stage-public-assets` execution and update `SiteGeneratorTest`.

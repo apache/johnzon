@@ -18,10 +18,8 @@
  */
 package org.apache.johnzon.site;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -90,10 +88,10 @@ public final class SiteGenerator {
         }
 
         final SiteTemplates templates = new SiteTemplates(source.resolve("templates"), pages, config, root, javadoc);
-        copyAssets(source.resolve("assets"), output);
+        final Path publicDir = Files.createDirectories(output.resolve("public"));
         if (root.isEmpty()) {
-            Files.writeString(output.resolve("sitemap.xml"), templates.render("sitemap", Map.of("pages", pages.values(), "siteUrl", SITE_URL)));
-            Files.writeString(output.resolve("robots.txt"), "Sitemap: " + SITE_URL + "sitemap.xml\n");
+            Files.writeString(publicDir.resolve("sitemap.xml"), templates.render("sitemap", Map.of("pages", pages.values(), "siteUrl", SITE_URL)));
+            Files.writeString(publicDir.resolve("robots.txt"), "Sitemap: " + SITE_URL + "sitemap.xml\n");
         }
         for (final Map.Entry<String, String> alias : REDIRECTS.entrySet()) {
             final String destination = alias.getValue();
@@ -106,16 +104,6 @@ public final class SiteGenerator {
             final Path directory = Files.createDirectories(output.resolve(uri));
             Files.writeString(directory.resolve("index.html"), templates.page(uri));
         }
-        Files.writeString(output.resolve("search.json"), index.build().toString());
-    }
-
-    private static void copyAssets(final Path assets, final Path output) throws IOException {
-        try (Stream<Path> paths = Files.walk(assets)) {
-            for (final Path path : paths.filter(Files::isRegularFile).toList()) {
-                final Path target = output.resolve(assets.relativize(path));
-                Files.createDirectories(target.getParent());
-                Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING);
-            }
-        }
+        Files.writeString(publicDir.resolve("search.json"), index.build().toString());
     }
 }
