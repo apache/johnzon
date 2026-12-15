@@ -1,0 +1,3 @@
+org.apache.johnzon.mapper
+org.apache.johnzon.mapper.converter
+org.apache.johnzon.mapper.reflection

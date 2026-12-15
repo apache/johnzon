@@ -1,0 +1,8 @@
+org.apache.johnzon.websocket.internal
+org.apache.johnzon.websocket.internal.jsr
+org.apache.johnzon.websocket.internal.lazy
+org.apache.johnzon.websocket.internal.mapper
+org.apache.johnzon.websocket.internal.servlet
+org.apache.johnzon.websocket.jsonb
+org.apache.johnzon.websocket.jsr
+org.apache.johnzon.websocket.mapper

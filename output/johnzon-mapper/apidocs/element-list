@@ -1,0 +1,9 @@
+org.apache.johnzon.mapper
+org.apache.johnzon.mapper.access
+org.apache.johnzon.mapper.converter
+org.apache.johnzon.mapper.internal
+org.apache.johnzon.mapper.jsonp
+org.apache.johnzon.mapper.map
+org.apache.johnzon.mapper.number
+org.apache.johnzon.mapper.reflection
+org.apache.johnzon.mapper.util

@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<rss version="0.91">
+  <channel>
+    <title>Johnzon :: Core - Checkstyle report</title>
+    <link>https://johnzon.apache.org/johnzon-core</link>
+    <description>Johnzon :: Core - Checkstyle report</description>
+    <language>en-us</language>
+    <copyright>&#169;2014 - 2026 The Apache Software Foundation</copyright>
+    <item>
+      <title>File: 49,
+             Errors: 1905,
+             Warnings: 0,
+             Infos: 0
+      </title>
+            <link>https://johnzon.apache.org/johnzon-core/checkstyle.html</link>
+      <description>
+        <p>Click <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html">here</a> for the full Checkstyle report.</p>
+
+        <table summary="Files" boder="1">
+          <thead>
+            <tr>
+              <th>Files</th>
+              <th style="width:30px;"><abbr title="Info">I</abbr></th>
+              <th style="width:30px;"><abbr title="Warning">W</abbr></th>
+              <th style="width:30px;"><abbr title="Error">E</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.CommentsJsonStreamParserImpl.java">org/apache/johnzon/core/CommentsJsonStreamParserImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  17
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.Buffered.java">org/apache/johnzon/core/Buffered.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  1
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.util.ArrayUtil.java">org/apache/johnzon/core/util/ArrayUtil.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  29
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.SimpleStack.java">org/apache/johnzon/core/SimpleStack.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  11
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.BufferStrategy.java">org/apache/johnzon/core/BufferStrategy.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.util.ClassUtil.java">org/apache/johnzon/core/util/ClassUtil.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  9
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonPatchImpl.java">org/apache/johnzon/core/JsonPatchImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  52
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonGeneratorFactoryImpl.java">org/apache/johnzon/core/JsonGeneratorFactoryImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  45
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.AbstractJsonFactory.java">org/apache/johnzon/core/AbstractJsonFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  28
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.Experimental.java">org/apache/johnzon/core/Experimental.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonMergePatchImpl.java">org/apache/johnzon/core/JsonMergePatchImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  25
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonLongImpl.java">org/apache/johnzon/core/JsonLongImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  6
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.HStack.java">org/apache/johnzon/core/HStack.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  19
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.Types.java">org/apache/johnzon/core/Types.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  52
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.SerializableValue.java">org/apache/johnzon/core/SerializableValue.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  11
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonWriterImpl.java">org/apache/johnzon/core/JsonWriterImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  9
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonInMemoryParser.java">org/apache/johnzon/core/JsonInMemoryParser.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  28
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonReaderFactoryImpl.java">org/apache/johnzon/core/JsonReaderFactoryImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  18
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonNumberImpl.java">org/apache/johnzon/core/JsonNumberImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  13
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonPatchDiff.java">org/apache/johnzon/core/JsonPatchDiff.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  42
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.RejectDuplicateKeysMode.java">org/apache/johnzon/core/RejectDuplicateKeysMode.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  19
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonReaderImpl.java">org/apache/johnzon/core/JsonReaderImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  91
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JohnzonJsonParser.java">org/apache/johnzon/core/JohnzonJsonParser.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  13
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonObjectImpl.java">org/apache/johnzon/core/JsonObjectImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  14
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonStreamParserImpl.java">org/apache/johnzon/core/JsonStreamParserImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  274
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonChars.java">org/apache/johnzon/core/JsonChars.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  95
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonWriterFactoryImpl.java">org/apache/johnzon/core/JsonWriterFactoryImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  8
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonPatchBuilderImpl.java">org/apache/johnzon/core/JsonPatchBuilderImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  54
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.ThreadLocalBufferCache.java">org/apache/johnzon/core/ThreadLocalBufferCache.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  12
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonParserFactoryImpl.java">org/apache/johnzon/core/JsonParserFactoryImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  62
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonLocationImpl.java">org/apache/johnzon/core/JsonLocationImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  20
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonObjectBuilderImpl.java">org/apache/johnzon/core/JsonObjectBuilderImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  41
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonStringImpl.java">org/apache/johnzon/core/JsonStringImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  13
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonArrayBuilderImpl.java">org/apache/johnzon/core/JsonArrayBuilderImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  59
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonBuilderFactoryImpl.java">org/apache/johnzon/core/JsonBuilderFactoryImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  28
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.Snippet.java">org/apache/johnzon/core/Snippet.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  55
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonPointerUtil.java">org/apache/johnzon/core/JsonPointerUtil.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  14
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonProviderImpl.java">org/apache/johnzon/core/JsonProviderImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  97
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.io.BoundedOutputStreamWriter.java">org/apache/johnzon/core/io/BoundedOutputStreamWriter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  23
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.DiffBase.java">org/apache/johnzon/core/DiffBase.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonPointerImpl.java">org/apache/johnzon/core/JsonPointerImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  142
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JohnzonJsonParserImpl.java">org/apache/johnzon/core/JohnzonJsonParserImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  49
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonMergePatchDiff.java">org/apache/johnzon/core/JsonMergePatchDiff.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  23
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonGeneratorImpl.java">org/apache/johnzon/core/JsonGeneratorImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  80
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonArrayImpl.java">org/apache/johnzon/core/JsonArrayImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  18
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.JsonDoubleImpl.java">org/apache/johnzon/core/JsonDoubleImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  12
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.RFC4627AwareInputStreamReader.java">org/apache/johnzon/core/RFC4627AwareInputStreamReader.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  82
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.BufferStrategyFactory.java">org/apache/johnzon/core/BufferStrategyFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  63
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-core/checkstyle.html#org.apache.johnzon.core.Strings.java">org/apache/johnzon/core/Strings.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  19
+                </td>
+              </tr>
+                      </tbody>
+        </table>
+        
+      </description>
+    </item>
+  </channel>
+</rss>
+

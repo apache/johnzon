@@ -1,0 +1,6 @@
+org.apache.johnzon.core
+org.apache.johnzon.jaxrs
+org.apache.johnzon.jaxrs.xml
+org.apache.johnzon.mapper
+org.apache.johnzon.mapper.converter
+org.apache.johnzon.mapper.reflection

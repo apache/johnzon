@@ -1,0 +1,558 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<rss version="0.91">
+  <channel>
+    <title>Johnzon :: JSON-B Implementation - Checkstyle report</title>
+    <link>https://johnzon.apache.org/johnzon-jsonb</link>
+    <description>Johnzon :: JSON-B Implementation - Checkstyle report</description>
+    <language>en-us</language>
+    <copyright>&#169;2014 - 2026 The Apache Software Foundation</copyright>
+    <item>
+      <title>File: 36,
+             Errors: 1405,
+             Warnings: 0,
+             Infos: 0
+      </title>
+            <link>https://johnzon.apache.org/johnzon-jsonb/checkstyle.html</link>
+      <description>
+        <p>Click <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html">here</a> for the full Checkstyle report.</p>
+
+        <table summary="Files" boder="1">
+          <thead>
+            <tr>
+              <th>Files</th>
+              <th style="width:30px;"><abbr title="Info">I</abbr></th>
+              <th style="width:30px;"><abbr title="Warning">W</abbr></th>
+              <th style="width:30px;"><abbr title="Error">E</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.api.experimental.PolymorphicConfig.java">org/apache/johnzon/jsonb/api/experimental/PolymorphicConfig.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  36
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.adapter.JsonbEnumAdapter.java">org/apache/johnzon/jsonb/adapter/JsonbEnumAdapter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  20
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.spi.JohnzonAdapterFactory.java">org/apache/johnzon/jsonb/spi/JohnzonAdapterFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.cdi.JohnzonCdiExtension.java">org/apache/johnzon/jsonb/cdi/JohnzonCdiExtension.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  15
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.extension.JsonValueWriter.java">org/apache/johnzon/jsonb/extension/JsonValueWriter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  17
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.reflect.GenericArrayTypeImpl.java">org/apache/johnzon/jsonb/reflect/GenericArrayTypeImpl.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  11
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbZonedDateTimeConverter.java">org/apache/johnzon/jsonb/converter/JsonbZonedDateTimeConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.factory.SimpleJohnzonAdapterFactory.java">org/apache/johnzon/jsonb/factory/SimpleJohnzonAdapterFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JsonValueParserAdapter.java">org/apache/johnzon/jsonb/JsonValueParserAdapter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  38
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.order.PerHierarchyAndLexicographicalOrderFieldComparator.java">org/apache/johnzon/jsonb/order/PerHierarchyAndLexicographicalOrderFieldComparator.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  23
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JsonbMappings.java">org/apache/johnzon/jsonb/JsonbMappings.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  26
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jaxrs.jsonb.jaxrs.JsonbJaxrsProvider.java">org/apache/johnzon/jaxrs/jsonb/jaxrs/JsonbJaxrsProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  125
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JsonbAccessMode.java">org/apache/johnzon/jsonb/JsonbAccessMode.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  429
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbLocalDateConverter.java">org/apache/johnzon/jsonb/converter/JsonbLocalDateConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  8
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.api.experimental.JsonbExtension.java">org/apache/johnzon/jsonb/api/experimental/JsonbExtension.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbNumberConverter.java">org/apache/johnzon/jsonb/converter/JsonbNumberConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  12
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JohnzonJsonb.java">org/apache/johnzon/jsonb/JohnzonJsonb.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  118
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JohnzonProvider.java">org/apache/johnzon/jsonb/JohnzonProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  2
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbDateConverterBase.java">org/apache/johnzon/jsonb/converter/JsonbDateConverterBase.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.polymorphism.JsonbPolymorphismHandler.java">org/apache/johnzon/jsonb/polymorphism/JsonbPolymorphismHandler.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  67
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.JohnzonBuilder.java">org/apache/johnzon/jsonb/JohnzonBuilder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  136
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbLocalDateTimeConverter.java">org/apache/johnzon/jsonb/converter/JsonbLocalDateTimeConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.reflect.Types.java">org/apache/johnzon/jsonb/reflect/Types.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  40
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.serializer.JohnzonDeserializationContext.java">org/apache/johnzon/jsonb/serializer/JohnzonDeserializationContext.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  33
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.cdi.CDIs.java">org/apache/johnzon/jsonb/cdi/CDIs.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  12
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbOffsetDateTimeConverter.java">org/apache/johnzon/jsonb/converter/JsonbOffsetDateTimeConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.PropertyNamingStrategyFactory.java">org/apache/johnzon/jsonb/PropertyNamingStrategyFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  23
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.polymorphism.JsonbPolymorphismTypeInfo.java">org/apache/johnzon/jsonb/polymorphism/JsonbPolymorphismTypeInfo.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  23
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.DefaultPropertyVisibilityStrategy.java">org/apache/johnzon/jsonb/DefaultPropertyVisibilityStrategy.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  32
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JohnzonJsonbAdapter.java">org/apache/johnzon/jsonb/converter/JohnzonJsonbAdapter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  16
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.factory.CdiJohnzonAdapterFactory.java">org/apache/johnzon/jsonb/factory/CdiJohnzonAdapterFactory.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  15
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbDateConverter.java">org/apache/johnzon/jsonb/converter/JsonbDateConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  31
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.extension.JsonValueReader.java">org/apache/johnzon/jsonb/extension/JsonValueReader.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  18
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbValueConverter.java">org/apache/johnzon/jsonb/converter/JsonbValueConverter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.serializer.JohnzonSerializationContext.java">org/apache/johnzon/jsonb/serializer/JohnzonSerializationContext.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  8
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-jsonb/checkstyle.html#org.apache.johnzon.jsonb.converter.JsonbLocaleParserConverterBase.java">org/apache/johnzon/jsonb/converter/JsonbLocaleParserConverterBase.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                      </tbody>
+        </table>
+        
+      </description>
+    </item>
+  </channel>
+</rss>
+

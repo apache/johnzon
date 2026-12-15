@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<rss version="0.91">
+  <channel>
+    <title>Johnzon :: JAX-RS - Checkstyle report</title>
+    <link>http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs</link>
+    <description>Johnzon :: JAX-RS - Checkstyle report</description>
+    <language>en-us</language>
+    <copyright>&#169;2014 The Apache Software Foundation</copyright>
+    <item>
+      <title>File: 12,
+             Errors: 178,
+             Warnings: 0,
+             Infos: 0
+      </title>
+            <link>http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html</link>
+      <description>
+        <p>Click <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html">here</a> for the full Checkstyle report.</p>
+
+        <table summary="Files" boder="1">
+          <thead>
+            <tr>
+              <th>Files</th>
+              <th style="width:30px;"><abbr title="Info">I</abbr></th>
+              <th style="width:30px;"><abbr title="Warning">W</abbr></th>
+              <th style="width:30px;"><abbr title="Error">E</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JsrProvider.java">org/apache/johnzon/jaxrs/JsrProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  2
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.xml.WadlDocumentToJson.java">org/apache/johnzon/jaxrs/xml/WadlDocumentToJson.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  15
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.WadlDocumentMessageBodyWriter.java">org/apache/johnzon/jaxrs/WadlDocumentMessageBodyWriter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  10
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.DelegateProvider.java">org/apache/johnzon/jaxrs/DelegateProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  21
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JsrMessageBodyReader.java">org/apache/johnzon/jaxrs/JsrMessageBodyReader.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  17
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JohnzonProvider.java">org/apache/johnzon/jaxrs/JohnzonProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JohnzonMessageBodyReader.java">org/apache/johnzon/jaxrs/JohnzonMessageBodyReader.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  14
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.IgnorableTypes.java">org/apache/johnzon/jaxrs/IgnorableTypes.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  7
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JsrMessageBodyWriter.java">org/apache/johnzon/jaxrs/JsrMessageBodyWriter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  17
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.Jsons.java">org/apache/johnzon/jaxrs/Jsons.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  4
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.JohnzonMessageBodyWriter.java">org/apache/johnzon/jaxrs/JohnzonMessageBodyWriter.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  16
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="http://incubator.apache.org/projects/johnzon.html/johnzon-jaxrs/checkstyle.html#org.apache.johnzon.jaxrs.ConfigurableJohnzonProvider.java">org/apache/johnzon/jaxrs/ConfigurableJohnzonProvider.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  50
+                </td>
+              </tr>
+                      </tbody>
+        </table>
+        
+      </description>
+    </item>
+  </channel>
+</rss>
+

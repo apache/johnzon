@@ -1,0 +1,11 @@
+org.apache.johnzon.core
+org.apache.johnzon.jaxrs
+org.apache.johnzon.jaxrs.xml
+org.apache.johnzon.mapper
+org.apache.johnzon.mapper.access
+org.apache.johnzon.mapper.converter
+org.apache.johnzon.mapper.reflection
+org.apache.johnzon.websocket.internal.jsr
+org.apache.johnzon.websocket.internal.mapper
+org.apache.johnzon.websocket.jsr
+org.apache.johnzon.websocket.mapper

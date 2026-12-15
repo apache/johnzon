@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core (JSON-P) &mdash; Apache Johnzon</title>
+  <meta name="description" content="Read JSON as a tree or stream events with the JSON-P 2.1 API.">
+    <link rel="canonical" href="https://johnzon.apache.org/docs/core/">
+  
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply a saved preference before the first paint. Otherwise CSS follows the system.
+    try {
+      const theme = localStorage.getItem('johnzon-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch { /* Storage may be disabled. */ }
+  </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <script type="module" crossorigin src="/assets/site-CY363KMo.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main-XbrRJLzS.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <g id="icon-arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></g>
+    <g id="icon-external"><path d="M6 18 18 6M6 6h12v12"/></g>
+    <g id="icon-download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></g>
+    <g id="icon-copy"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></g>
+    <g id="icon-guide"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></g>
+    <g id="icon-mapper"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></g>
+    <g id="icon-jaxrs"><path d="M3 7h17l-4-4M21 17H4l4 4"/></g>
+    <g id="icon-websocket"><path d="M2 12h5l3-9 4 18 3-9h5"/></g>
+    <g id="icon-extras"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></g>
+    <g id="icon-code"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></g>
+    <g id="icon-moon"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></g>
+    <g id="icon-sun"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.5v2.25M12 20.25v2.25M1.5 12h2.25M20.25 12h2.25M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g>
+    <g id="icon-menu"><path d="M3 5h18M3 12h18M3 19h18"/></g>
+    <g id="icon-list"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></g>
+    <g id="icon-search"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></g>
+    <g id="icon-close"><path d="m5 5 14 14m0-14L5 19"/></g>
+    <g id="icon-jsonb"><path d="M9 3H8a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h1m6-18h1a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-1"/></g>
+    <g id="icon-core"><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h11m4 0h3"/></g>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav container" aria-label="Main">
+    <a class="brand" href="/">
+      <img src="/img/asf.svg" width="1000" height="525" alt="The ASF — Apache Johnzon home">
+    </a>
+    <ul class="nav-links">
+            <li><a href="/docs/" aria-current="true">Documentation</a></li>
+      <li><a href="/download/">Download</a></li>
+      <li><a href="/community/">Community</a></li>
+      <li><a href="/security/">Security</a></li>
+    </ul>
+    <button class="search-open" aria-label="Search documentation" aria-keyshortcuts="/" aria-haspopup="dialog">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-search"/>
+</svg><span>Search docs</span><kbd>/</kbd>
+    </button>
+    <button class="theme-toggle" type="button" aria-label="Dark theme">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-moon"/>
+</svg><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-sun"/>
+</svg>
+    </button>
+    <a class="github" href="https://github.com/apache/johnzon" aria-label="Apache Johnzon on GitHub"></a>
+    <button class="menu-open" aria-controls="site-menu" aria-haspopup="dialog">Menu <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-menu"/>
+</svg></button>
+  </nav>
+</header>
+<dialog id="site-menu" class="site-menu" aria-label="Site menu">
+  <div class="menu-head">
+    <a href="/">Apache Johnzon</a>
+    <button aria-label="Close menu" autofocus><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-close"/>
+</svg></button>
+  </div>
+  <nav class="menu-guides" aria-label="Documentation">
+    <strong>Documentation</strong>
+    <ul>
+    <li><a href="/docs/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-guide"/>
+</svg> Getting started</a></li>
+  <li><a href="/docs/core/" aria-current="page"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-core"/>
+</svg> Core (JSON-P)</a></li>
+  <li><a href="/docs/mapper/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-mapper"/>
+</svg> Mapper</a></li>
+  <li><a href="/docs/jsonb/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-jsonb"/>
+</svg> JSON-B</a></li>
+  <li><a href="/docs/jaxrs/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-jaxrs"/>
+</svg> JAX-RS</a></li>
+  <li><a href="/docs/websocket/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-websocket"/>
+</svg> WebSocket</a></li>
+  <li><a href="/docs/extras/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-extras"/>
+</svg> Extras</a></li>
+  <li class="docs-nav-ext"><a href="/apidocs/index.html">Javadoc <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-external"/>
+</svg></a></li>
+</ul>
+  </nav>
+  <nav class="menu-project" aria-label="Project">
+    <strong>Project</strong>
+        <a href="/download/">Download</a>
+    <a href="/community/">Community</a>
+    <a href="/security/">Security</a>
+    <a href="https://github.com/apache/johnzon">GitHub <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-external"/>
+</svg></a>
+  </nav>
+</dialog>
+<dialog class="search-dialog" aria-label="Search documentation" data-index="/search.json">
+  <div class="search-input">
+    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-search"/>
+</svg>
+    <input autofocus type="text" inputmode="search" aria-label="Search documentation" placeholder="Search guides and properties" autocomplete="off" spellcheck="false">
+    <button type="button" aria-label="Close search"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-close"/>
+</svg></button>
+  </div>
+  <div class="results" aria-live="polite">
+        <a href="/community/"><strong>Community</strong><span>Mailing lists, issue tracker and source code for Apache Johnzon.</span></a>
+    <a href="/docs/"><strong>Getting started</strong><span>Add Johnzon with Maven or Gradle and run your first Java example.</span></a>
+    <a href="/docs/core/"><strong>Core (JSON-P)</strong><span>Read JSON as a tree or stream events with the JSON-P 2.1 API.</span></a>
+    <a href="/docs/extras/"><strong>Extras</strong><span>Validate JSON against a schema, evaluate JSON Logic and configure OSGi.</span></a>
+    <a href="/docs/jaxrs/"><strong>JAX-RS</strong><span>Choose a JAX-RS provider for JSON-P, JSON-B or Johnzon Mapper.</span></a>
+    <a href="/docs/jsonb/"><strong>JSON-B</strong><span>Convert Java objects to and from JSON with Jakarta JSON Binding 3.0.</span></a>
+    <a href="/docs/mapper/"><strong>Mapper</strong><span>Map Java fields to JSON keys and write custom converters with Johnzon Mapper.</span></a>
+    <a href="/docs/websocket/"><strong>WebSocket</strong><span>Choose JSON encoders and decoders for Java WebSocket endpoints.</span></a>
+    <a href="/download/"><strong>Download</strong><span>Download Apache Johnzon binaries and source archives, checksums and signatures.</span></a>
+    <a href="/privacy-policy/"><strong>Privacy policy</strong><span>How the Apache Johnzon website handles visitor data.</span></a>
+    <a href="/reports/"><strong>Project reports</strong><span>Changelog, team, dependencies, tests and build reports.</span></a>
+    <a href="/security/"><strong>Security</strong><span>Report a potential vulnerability privately or find published Johnzon advisories.</span></a>
+    <a href="/vulnerabilities/"><strong>Known vulnerabilities</strong><span>Affected versions, fixes and announcements for Apache Johnzon security issues.</span></a>
+  </div>
+</dialog>
+<main id="main">
+<div class="docs-grid container">
+  <div class="docs-sidebar">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav-root">Documentation</p>
+      <ul>
+    <li><a href="/docs/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-guide"/>
+</svg> Getting started</a></li>
+  <li><a href="/docs/core/" aria-current="page"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-core"/>
+</svg> Core (JSON-P)</a></li>
+  <li><a href="/docs/mapper/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-mapper"/>
+</svg> Mapper</a></li>
+  <li><a href="/docs/jsonb/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-jsonb"/>
+</svg> JSON-B</a></li>
+  <li><a href="/docs/jaxrs/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-jaxrs"/>
+</svg> JAX-RS</a></li>
+  <li><a href="/docs/websocket/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-websocket"/>
+</svg> WebSocket</a></li>
+  <li><a href="/docs/extras/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-extras"/>
+</svg> Extras</a></li>
+  <li class="docs-nav-ext"><a href="/apidocs/index.html">Javadoc <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-external"/>
+</svg></a></li>
+</ul>
+    </nav>
+        <nav class="section-links" aria-label="On this page">
+      <strong>On this page</strong>
+      <ul>
+    <li class="level-1"><a href="#factory-configuration">Factory configuration</a></li>
+  <li class="level-2"><a href="#jsongeneratorfactory">JsonGeneratorFactory</a></li>
+  <li class="level-2"><a href="#jsonparserfactory-and-jsonreaderfactory">JsonParserFactory and JsonReaderFactory</a></li>
+  <li class="level-1"><a href="#json-pointer-and--">JSON Pointer and <code>/-</code></a></li>
+</ul>
+    </nav>
+    
+  </div>
+  <div class="guide-tools">
+    <a href="/docs/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-guide"/>
+</svg> Documentation</a>
+        <button class="outline-open" aria-controls="page-outline" aria-haspopup="dialog"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-list"/>
+</svg> On this page</button>
+    <dialog class="site-menu" id="page-outline" aria-label="On this page">
+      <div class="menu-head">
+        <span>Core (JSON-P)</span>
+        <button aria-label="Close outline" autofocus><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-close"/>
+</svg></button>
+      </div>
+      <nav class="menu-outline" aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+    <li class="level-1"><a href="#factory-configuration">Factory configuration</a></li>
+  <li class="level-2"><a href="#jsongeneratorfactory">JsonGeneratorFactory</a></li>
+  <li class="level-2"><a href="#jsonparserfactory-and-jsonreaderfactory">JsonParserFactory and JsonReaderFactory</a></li>
+  <li class="level-1"><a href="#json-pointer-and--">JSON Pointer and <code>/-</code></a></li>
+</ul>
+      </nav>
+    </dialog>
+    
+  </div>
+<template id="copy-control"><button type="button" class="copy-btn">
+  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-copy"/>
+</svg><span aria-live="polite">Copy</span>
+</button></template>
+<article class="guide">
+  <header class="prose">
+    <h1>Core (JSON-P)</h1>
+          <p class="artifact-line"><code>org.apache.johnzon:johnzon-core:2.2.0</code> <button type="button" class="copy-btn" data-copy="&lt;dependency&gt;
+  &lt;groupId&gt;org.apache.johnzon&lt;/groupId&gt;
+  &lt;artifactId&gt;johnzon-core&lt;/artifactId&gt;
+  &lt;version&gt;2.2.0&lt;/version&gt;
+&lt;/dependency&gt;">
+  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-copy"/>
+</svg><span aria-live="polite">Copy Maven dependency</span>
+</button></p>
+    
+  </header>
+  <div class="prose">
+     <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Use <code>JsonReader</code> and <code>JsonWriter</code> to work with a complete JSON object or array. For documents too large to keep in memory, use <code>JsonParser</code> and <code>JsonGenerator</code> to process one event at a time. Both APIs are part of JSON-P 2.1.</p>
+ </div>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>Add  <a href="/docs/#add-johnzon-to-your-build">Johnzon Core and the JSON-P API</a> to your build. This example reads the title without building a tree.</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var input = new StringReader(&quot;{\&quot;title\&quot;:\&quot;Dune\&quot;}&quot;);
+try (var parser = Json.createParser(input)) {
+    while (parser.hasNext()) {
+        if (parser.next() == JsonParser.Event.KEY_NAME
+                &amp;&amp; &quot;title&quot;.equals(parser.getString())
+                &amp;&amp; parser.next() == JsonParser.Event.VALUE_STRING) {
+            System.out.println(parser.getString());
+        }
+    }
+}
+</code></pre>
+ </div>
+ </div>
+ <section class="sect1">
+  <h2 id="factory-configuration">Factory configuration</h2>
+ <div class="paragraph">
+ <p>
+Pass a map of settings when creating a factory. Reuse the factory for readers, parsers or generators that share those settings.
+ </p>
+ </div>
+ <section class="sect2">
+  <h3 id="jsongeneratorfactory">JsonGeneratorFactory</h3>
+ <div class="paragraph">
+ <p>Enable indentation with <code>JsonGenerator.PRETTY_PRINTING</code>. The second entry sets the generator&rsquo;s character buffer size.</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var factory = Json.createGeneratorFactory(Map.of(
+    JsonGenerator.PRETTY_PRINTING, true,
+    &quot;org.apache.johnzon.default-char-buffer-generator&quot;, 8192
+));
+</code></pre>
+ </div>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 33%;">
+   <col style="width: 33%;">
+   <col style="width: 33%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left">
+Property    </th>
+    <th class="tableblock halign-left">
+Type    </th>
+    <th class="tableblock halign-left">
+Effect    </th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+<code>org.apache.johnzon.encoding</code></p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+String or Charset</p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+Character encoding for output streams. Defaults to UTF-8.</p>
+    </td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+<code>org.apache.johnzon.buffer-strategy</code></p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+String</p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+Reuse buffers from a pool (<code>QUEUE</code>, the default), keep one per thread (<code>THREAD_LOCAL</code>), allocate per call (<code>BY_INSTANCE</code>), or share one buffer (<code>SINGLETON</code>).</p>
+    </td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+<code>org.apache.johnzon.default-char-buffer-generator</code></p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+int</p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+Generator buffer length in characters. Must be positive. Defaults to 65,536.</p>
+    </td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+<code>org.apache.johnzon.boundedoutputstreamwriter</code></p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+int</p>
+    </td>
+    <td class="tableblock halign-left">
+<p class="tableblock">
+A positive value sets the buffer size for Johnzon&rsquo;s bounded writer. Otherwise the generator uses <code>OutputStreamWriter</code>.</p>
+    </td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The generator flushes less often with a larger character buffer. When writing to an output stream, the bounded writer reserves extra space for character encoding. Use <code>QUEUE</code> for pooled buffers. <code>BY_INSTANCE</code> allocates a fresh buffer for each use. <code>SINGLETON</code> shares a single buffer and cannot grow on overflow.</p>
+ </div>
+ </section>
+ <section class="sect2">
+  <h3 id="jsonparserfactory-and-jsonreaderfactory">JsonParserFactory and JsonReaderFactory</h3>
+ <div class="paragraph">
+ <p>Set <code>org.apache.johnzon.max-string-length</code> on the factory to limit the number of characters in a JSON string. The default is 262144.</p>
+ </div>
+ <div class="paragraph">
+ <p>In the development branch, <code>org.apache.johnzon.max-number-length</code> also limits a JSON number to 1000 characters by default, including the sign, decimal point and exponent. Set a positive integer in the factory configuration or use the same system property to change the default. See  <a href="/security/#biginteger-and-bigdecimal">numeric limits</a>.</p>
+ </div>
+ </section>
+ </section>
+ <section class="sect1">
+  <h2 id="json-pointer-and--">JSON Pointer and <code>/-</code></h2>
+ <div class="paragraph">
+ <p>Use <code>/-</code> to append an element to an array. To read, replace or remove the last element, give its numeric index.</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var titles = Json.createArrayBuilder().add(&quot;Dune&quot;).build();
+var updated = Json.createPointer(&quot;/-&quot;).add(titles, Json.createValue(&quot;Solaris&quot;));
+// [&quot;Dune&quot;,&quot;Solaris&quot;]
+</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>Johnzon 1.x also accepted <code>/-</code> for operations on the last element unless you installed <code>johnzon-jsonp-strict</code>. Since 2.0, Core enforces the JSON-P rules and the separate strict module is no longer available.</p>
+ </div>
+ <div class="paragraph">
+ <p>On the 1.x line, use <code>org.apache.johnzon:johnzon-jsonp-strict</code> at the same version as Core to restrict <code>/-</code> to addition. In versions with the <code>JsonPointerFactory</code> service, a custom implementation with a higher ordinal takes precedence over the built-in factory.</p>
+ </div>
+ </section>
+
+          <p class="next-link"><a href="/docs/mapper/">Mapper <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="#icon-arrow"/>
+</svg></a></p>
+    
+  </div>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner container">
+    <div class="footer-cols">
+      <nav aria-label="Project">
+        <h3>Apache Johnzon</h3>
+        <ul>
+          <li><a href="/docs/">Documentation</a></li>
+          <li><a href="/download/">Download</a></li>
+          <li><a href="/community/">Community</a></li>
+          <li><a href="/security/">Security</a></li>
+          <li><a href="/privacy-policy/">Website privacy</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Resources">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://github.com/apache/johnzon">GitHub</a></li>
+          <li><a href="https://issues.apache.org/jira/browse/JOHNZON">Issue tracker</a></li>
+          <li><a href="/reports/">Project reports</a></li>
+          <li><a href="/vulnerabilities/">Known vulnerabilities</a></li>
+          <li><a href="/apidocs/index.html">Javadoc</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Apache Software Foundation">
+        <h3>The Apache Software Foundation</h3>
+        <ul>
+          <li><a href="https://www.apache.org/">Foundation</a></li>
+          <li><a href="https://www.apache.org/licenses/">License</a></li>
+          <li><a href="https://www.apache.org/events/current-event.html">Events</a></li>
+          <li><a href="https://www.apache.org/foundation/sponsorship.html">Sponsorship</a></li>
+          <li><a href="https://www.apache.org/foundation/thanks.html">Thanks</a></li>
+          <li><a href="https://www.apache.org/security/">Security</a></li>
+          <li><a href="https://privacy.apache.org/policies/privacy-policy-public.html">ASF privacy policy</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <img src="/img/feather.svg" alt="ASF oak leaf">
+      <p class="trademark">
+        Copyright © 2014–2026 The Apache Software Foundation, licensed under the
+        <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.<br>
+        Apache Johnzon, Johnzon, Apache, the ASF logo, and the Apache Johnzon project logo
+        are trademarks of The Apache Software Foundation.
+        All other marks mentioned may be trademarks or registered trademarks of their respective owners.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

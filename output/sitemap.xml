@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://johnzon.apache.org/</loc></url>
+    <url><loc>https://johnzon.apache.org/community/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/core/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/extras/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/jaxrs/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/jsonb/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/mapper/</loc></url>
+  <url><loc>https://johnzon.apache.org/docs/websocket/</loc></url>
+  <url><loc>https://johnzon.apache.org/download/</loc></url>
+  <url><loc>https://johnzon.apache.org/privacy-policy/</loc></url>
+  <url><loc>https://johnzon.apache.org/reports/</loc></url>
+  <url><loc>https://johnzon.apache.org/security/</loc></url>
+  <url><loc>https://johnzon.apache.org/vulnerabilities/</loc></url>
+</urlset>

@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<rss version="0.91">
+  <channel>
+    <title>Johnzon :: WebSocket - Checkstyle report</title>
+    <link>https://johnzon.apache.org/johnzon-websocket</link>
+    <description>Johnzon :: WebSocket - Checkstyle report</description>
+    <language>en-us</language>
+    <copyright>&#169;2014 - 2026 The Apache Software Foundation</copyright>
+    <item>
+      <title>File: 24,
+             Errors: 164,
+             Warnings: 0,
+             Infos: 0
+      </title>
+            <link>https://johnzon.apache.org/johnzon-websocket/checkstyle.html</link>
+      <description>
+        <p>Click <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html">here</a> for the full Checkstyle report.</p>
+
+        <table summary="Files" boder="1">
+          <thead>
+            <tr>
+              <th>Files</th>
+              <th style="width:30px;"><abbr title="Info">I</abbr></th>
+              <th style="width:30px;"><abbr title="Warning">W</abbr></th>
+              <th style="width:30px;"><abbr title="Error">E</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsonb.JsonbTextEncoder.java">org/apache/johnzon/websocket/jsonb/JsonbTextEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  6
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsonb.JsonbLocator.java">org/apache/johnzon/websocket/jsonb/JsonbLocator.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  2
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrStructureEncoder.java">org/apache/johnzon/websocket/jsr/JsrStructureEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.mapper.JohnzonTextDecoder.java">org/apache/johnzon/websocket/mapper/JohnzonTextDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  20
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsonb.JsonbLocatorDelegate.java">org/apache/johnzon/websocket/jsonb/JsonbLocatorDelegate.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  14
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.mapper.MapperLocator.java">org/apache/johnzon/websocket/internal/mapper/MapperLocator.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrObjectEncoder.java">org/apache/johnzon/websocket/jsr/JsrObjectEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.jsr.JsrEncoder.java">org/apache/johnzon/websocket/internal/jsr/JsrEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  6
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrObjectDecoder.java">org/apache/johnzon/websocket/jsr/JsrObjectDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.jsr.JsrDecoder.java">org/apache/johnzon/websocket/internal/jsr/JsrDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsonb.JsonbTextDecoder.java">org/apache/johnzon/websocket/jsonb/JsonbTextDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  14
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.lazy.LazySupplier.java">org/apache/johnzon/websocket/internal/lazy/LazySupplier.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  8
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.TypeAwareDecoder.java">org/apache/johnzon/websocket/internal/TypeAwareDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  15
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.mapper.JohnzonTextEncoder.java">org/apache/johnzon/websocket/mapper/JohnzonTextEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  5
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrArrayDecoder.java">org/apache/johnzon/websocket/jsr/JsrArrayDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.jsr.package-info.java">org/apache/johnzon/websocket/internal/jsr/package-info.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  1
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.mapper.package-info.java">org/apache/johnzon/websocket/internal/mapper/package-info.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  1
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.package-info.java">org/apache/johnzon/websocket/jsr/package-info.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  1
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.mapper.package-info.java">org/apache/johnzon/websocket/mapper/package-info.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  1
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.mapper.MapperLocatorDelegate.java">org/apache/johnzon/websocket/internal/mapper/MapperLocatorDelegate.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  16
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.servlet.IgnoreIfMissing.java">org/apache/johnzon/websocket/internal/servlet/IgnoreIfMissing.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  8
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrStructureDecoder.java">org/apache/johnzon/websocket/jsr/JsrStructureDecoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  3
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.jsr.JsrArrayEncoder.java">org/apache/johnzon/websocket/jsr/JsrArrayEncoder.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  2
+                </td>
+              </tr>
+                          <tr>
+                <td>
+                  <a href="https://johnzon.apache.org/johnzon-websocket/checkstyle.html#org.apache.johnzon.websocket.internal.jsr.FactoryLocator.java">org/apache/johnzon/websocket/internal/jsr/FactoryLocator.java</a>
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  0
+                </td>
+                <td>
+                  21
+                </td>
+              </tr>
+                      </tbody>
+        </table>
+        
+      </description>
+    </item>
+  </channel>
+</rss>
+

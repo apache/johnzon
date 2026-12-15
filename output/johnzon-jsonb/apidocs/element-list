@@ -1,0 +1,13 @@
+org.apache.johnzon.jaxrs.jsonb.jaxrs
+org.apache.johnzon.jsonb
+org.apache.johnzon.jsonb.adapter
+org.apache.johnzon.jsonb.api.experimental
+org.apache.johnzon.jsonb.cdi
+org.apache.johnzon.jsonb.converter
+org.apache.johnzon.jsonb.extension
+org.apache.johnzon.jsonb.factory
+org.apache.johnzon.jsonb.order
+org.apache.johnzon.jsonb.polymorphism
+org.apache.johnzon.jsonb.reflect
+org.apache.johnzon.jsonb.serializer
+org.apache.johnzon.jsonb.spi
