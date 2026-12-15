@@ -15,6 +15,26 @@
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
     } catch { /* Storage may be disabled. */ }
   </script>
+  <script type="speculationrules">
+    {
+      "prefetch": [{
+        "where": { "href_matches": ["/", "/community/"
+, "/docs/"
+, "/docs/core/"
+, "/docs/extras/"
+, "/docs/jaxrs/"
+, "/docs/jsonb/"
+, "/docs/mapper/"
+, "/docs/websocket/"
+, "/download/"
+, "/privacy-policy/"
+, "/reports/"
+, "/security/"
+, "/vulnerabilities/"] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
   <link rel="shortcut icon" href="/favicon.ico">
