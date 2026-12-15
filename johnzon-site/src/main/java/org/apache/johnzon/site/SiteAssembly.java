@@ -57,6 +57,8 @@ public final class SiteAssembly {
         if (history != null) {
             Files.copy(repository.resolve(".asf.yaml"), website.resolve(".asf.yaml"));
             copy(history, output);
+            Files.copy(repository.resolve("johnzon-site/src/main/site/.htaccess"), output.resolve(".htaccess"),
+                    StandardCopyOption.REPLACE_EXISTING);
             require(output.resolve("changelog.html"), "<html");
             require(output.resolve("archives/0.7-incubating/index.html"), "<html");
         }

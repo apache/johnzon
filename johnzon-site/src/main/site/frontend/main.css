@@ -97,8 +97,8 @@ h2 { font-size: clamp(2rem, 3.15vw, 2.85rem); }
 .brand img { width: 5rem; height: auto; }
 .nav-links { list-style: none; gap: clamp(1.4rem, 2.45vw, 2.3rem); margin-right: auto; }
 .nav-links a { color: var(--ink); font: 600 1rem var(--display); padding: .5rem 0; letter-spacing: -.015em; }
-.nav-links a:hover, .nav-links [aria-current] { color: var(--blue); text-decoration: none; }
-.nav-links [aria-current] { text-decoration: underline; text-underline-offset: .6rem; text-decoration-thickness: 2px; }
+.nav-links a:hover, .nav-links a[aria-current] { color: var(--blue); text-decoration: none; }
+.nav-links a[aria-current] { text-decoration: underline; text-underline-offset: .6rem; text-decoration-thickness: 2px; }
 .menu-open, .guide-tools { display: none; }
 .search-open { background: var(--bar); border: 1px solid var(--edge); border-radius: .5rem; gap: .55rem;
   font: 500 .9rem var(--display); color: var(--quiet); padding: .46rem .6rem .46rem .8rem; }
@@ -157,13 +157,6 @@ dialog::backdrop { background: light-dark(#071c3f59, #020810aa); backdrop-filter
     var(--night);
 }
 .currents svg { width: 100%; height: 100%; }
-/* Move the painted layer once. Animating individual SVG groups repaints every frame. */
-@media (min-width: 67.01rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .currents { animation: settle 3s ease-out; }
-  @keyframes settle {
-    from { transform: translateY(-1rem); }
-  }
-}
 .intro-title .container { padding-top: clamp(3.65rem, 5vw, 5rem); }
 .intro h1 {
   display: flex; align-items: center; justify-content: center; gap: .22em;

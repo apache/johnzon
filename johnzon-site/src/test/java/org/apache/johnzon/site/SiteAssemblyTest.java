@@ -53,6 +53,8 @@ class SiteAssemblyTest {
         write("johnzon-site/target/site/search.json", "[{\"url\":\"/docs/\"}]");
         write("release/site/apidocs/index.html", "Apache Johnzon 2.10.0 API");
         write(".asf.yaml", "staging: {}");
+        write("johnzon-site/src/main/site/.htaccess", "# site configuration");
+        write("history/.htaccess", "# archived configuration");
         write("history/index.html", "old page");
         write("history/archives/0.7-incubating/index.html", "<html>archive");
         write("history/changelog.html", "<html>report");
@@ -61,6 +63,7 @@ class SiteAssemblyTest {
         SiteAssembly.assemble(root, root.resolve("release"), root.resolve("history"));
         final Path website = root.resolve("johnzon-site/target/website");
         assertEquals("staging: {}", Files.readString(website.resolve(".asf.yaml")));
+        assertEquals("# site configuration", Files.readString(website.resolve("output/.htaccess")));
         assertEquals("Download 2.10.0", Files.readString(website.resolve("output/index.html")));
         assertEquals("<html>report", Files.readString(website.resolve("output/changelog.html")));
         assertEquals("Apache Johnzon 2.10.0 API", Files.readString(website.resolve("output/apidocs/index.html")));

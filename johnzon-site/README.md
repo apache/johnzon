@@ -31,7 +31,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory johnzon-site/target/sit
 ```
 
 Open <http://127.0.0.1:8080/>. Rebuild after edits. The server can stay
-running while Maven replaces the files.
+running while Maven replaces the files. To preview the error page, open
+<http://127.0.0.1:8080/404.html> directly.
 
 The site uses Yupiik’s `asciidoc-java` to render AsciiDoc. Tests render to a
 temporary directory with fixed version data. Only the `website` profile writes
@@ -93,7 +94,8 @@ to those branches.
 archives from the SVN revision pinned in the staging workflow. It replaces
 the previous Javadoc with the new aggregate and copies the repository’s
 `.asf.yaml` to the root of the website branch. The `whoami` settings select
-the staging and production branches. Static files live in `output/`.
+the staging and production branches. Static files live in `output/`, where
+`src/main/site/.htaccess` tells Apache to serve `/404.html` for missing URLs.
 
 Before the first production run, confirm the SVN revision still covers the
 content to retain. The first [Git publication](https://github.com/apache/infrastructure-asfyaml#publishing-a-branch-to-your-project-web-site)
