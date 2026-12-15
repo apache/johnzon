@@ -36,6 +36,14 @@
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
     } catch { /* Storage may be disabled. */ }
   </script>
+  <script type="speculationrules">
+    {
+      "prefetch": [{
+        "where": { "href_matches": ["{{root}}/"{{#each pages}}, "{{../root}}/{{uri}}"{{/each}}] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
   <link rel="stylesheet" href="/main.css">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
