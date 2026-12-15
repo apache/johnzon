@@ -9,10 +9,11 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource/open-sans": "5.3.1",
-    "@primer/octicons": "19.42.0",
-    "prismjs": "1.30.0"
+    "@primer/octicons": "19.42.0"
   },
   "devDependencies": {
+    "linkedom": "0.18.15",
+    "prismjs": "1.30.0",
     "vite": "8.4.3"
   }
 }

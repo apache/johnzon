@@ -122,7 +122,9 @@ The [Frontend Maven Plugin](https://github.com/eirslett/frontend-maven-plugin)
 runs `npm ci` in `target/frontend/`. Java renders the HTML there, then Vite
 processes every page and writes the finished site to `target/site/`. Separate
 script and stylesheet entries let browsers cache them independently. Vite
-adds content hashes to the script, stylesheet, fonts and GitHub mark.
+adds content hashes to the script, stylesheet and fonts. The header uses
+system fonts and embeds the ASF and GitHub logos in the stylesheet so it can
+render without waiting for additional requests.
 
 The site serves all assets locally. Vite copies `public/` unchanged, including
 the contents of `src/main/site/assets/`, the search index, third-party licenses
@@ -132,9 +134,11 @@ and, in production, `sitemap.xml` and `robots.txt`. Running `mvn clean` removes
 * `frontend/main.css` references the five Latin WOFF2 files from Open Sans
   and DM Sans. Maven copies both SIL Open Font Licenses to their respective
   package directories under `vendor/`.
-* `frontend/site.js` imports Prism core and the grammars in dependency order.
-  Its MIT license is in `vendor/prismjs/LICENSE`.
-* Vite copies only the 24px GitHub mark from [Octicons](https://github.com/primer/octicons).
+* During the Vite build, `frontend/highlight.js` uses LinkeDOM and Prism to
+  render code, line numbers and listing headers in the HTML. The browser
+  handles copy buttons and example controls. Prism's MIT license is in
+  `vendor/prismjs/LICENSE`.
+* Vite embeds only the 24px GitHub mark from [Octicons](https://github.com/primer/octicons).
   The package license is in `vendor/@primer/octicons/LICENSE`. GitHub owns the
   mark and its [logo guidelines](https://brand.github.com/foundations/logo) apply.
 

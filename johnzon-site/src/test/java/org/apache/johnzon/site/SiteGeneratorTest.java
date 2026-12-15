@@ -234,6 +234,8 @@ class SiteGeneratorTest {
             }
             assertEquals(List.of(script), page.select("script[src]").eachAttr("src"), path.toString());
             assertEquals(List.of(stylesheet), page.select("link[rel=stylesheet]").eachAttr("href"), path.toString());
+            assertFalse(page.selectFirst("a.brand").attr("aria-label").isBlank(), path.toString());
+            assertTrue(page.select(".site-nav img").isEmpty(), path.toString());
             for (final Element image : page.select("img[src], link[rel~=icon]")) {
                 final String url = image.hasAttr("src") ? image.attr("src") : image.attr("href");
                 assertTrue(url.startsWith(base) && Files.isRegularFile(WEBSITE.resolve(url.substring(base.length()))), url);
@@ -242,18 +244,46 @@ class SiteGeneratorTest {
 
         final Path css = WEBSITE.resolve(stylesheet.substring(base.length()));
         final Set<Path> expected = new HashSet<>(List.of(css, WEBSITE.resolve(script.substring(base.length()))));
-        final var urls = Pattern.compile("url\\([\"']?([^\"')]+)[\"']?\\)").matcher(Files.readString(css));
+        final Set<String> icons = new HashSet<>();
+        final var urls = Pattern.compile("url\\(([\"']?)(.*?)\\1\\)").matcher(Files.readString(css));
         while (urls.find()) {
-            final String url = urls.group(1);
-            assertTrue(url.matches(base + "assets/.+-[\\w-]+\\.(woff2|svg)"), url);
+            final String url = urls.group(2);
+            if (url.startsWith("data:image/svg+xml")) {
+                icons.add(url);
+                continue;
+            }
+            assertTrue(url.matches(base + "assets/.+-[\\w-]+\\.woff2"), url);
             expected.add(WEBSITE.resolve(url.substring(base.length())));
         }
         assertTrue(Files.isRegularFile(WEBSITE.resolve("search.json")));
         assertEquals(5, expected.stream().filter(p -> p.toString().endsWith(".woff2")).count());
-        assertTrue(expected.stream().anyMatch(p -> p.getFileName().toString().startsWith("mark-github-24-")));
+        assertEquals(2, icons.size(), "Inline ASF and GitHub logos");
         try (Stream<Path> files = Files.list(WEBSITE.resolve("assets"))) {
             assertEquals(expected, files.collect(Collectors.toSet()));
         }
+    }
+
+    @Test
+    void rendersCodeAndListingControlsBeforeTheBrowserRunsScripts() throws IOException {
+        assumeTrue(Files.isDirectory(WEBSITE), "Requires the website profile");
+        for (final Path path : pages.keySet()) {
+            final Path relative = output.relativize(path);
+            final Document source = Jsoup.parse(Files.readString(Path.of("target/frontend").resolve(relative)));
+            final Document page = Jsoup.parse(Files.readString(WEBSITE.resolve(relative)));
+            assertEquals(codeSamples(source), codeSamples(page), relative.toString());
+            assertEquals(source.select(".listingblock pre code").size(),
+                    page.select(".listingblock > .code-head .copy-btn").size(), relative.toString());
+            for (final Element code : page.select(".panes pre code, .examples pre code")) {
+                assertEquals(code.wholeText().lines().count(), code.select("> .line").size(), relative.toString());
+            }
+            for (final Element code : page.select("pre code:is(.language-java, .language-json, .language-xml, .language-kotlin)")) {
+                assertNotNull(code.selectFirst(".token"), relative.toString());
+            }
+        }
+    }
+
+    private List<String> codeSamples(final Document page) {
+        return page.select("pre code").stream().map(code -> code.wholeText().stripTrailing()).toList();
     }
 
     @Test

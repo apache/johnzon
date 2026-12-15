@@ -16,16 +16,6 @@
   specific language governing permissions and limitations
   under the License.
 */
-import Prism from 'prismjs/components/prism-core.js';
-import 'prismjs/components/prism-markup.js';
-import 'prismjs/components/prism-clike.js';
-import 'prismjs/components/prism-java.js';
-import 'prismjs/components/prism-json.js';
-import 'prismjs/components/prism-kotlin.js';
-
-// The binding demo highlights each line separately for field matching.
-Prism.manual = true;
-
 const themeToggle = document.querySelector('.theme-toggle');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 function syncThemeButton() {
@@ -101,45 +91,12 @@ if (destination) {
   location.replace(new URL(destination, document.querySelector('.brand').href));
 }
 
-// Enhance the AsciiDoc listings with the same copy control as the examples.
-for (const listing of document.querySelectorAll('.listingblock')) {
-  const code = listing.querySelector('pre code');
-  if (!code) continue;
-  const header = document.createElement('div');
-  header.className = 'code-head';
-  const label = document.createElement('span');
-  label.textContent = (code.dataset.lang || '').toUpperCase();
-  header.append(label, document.querySelector('#copy-control').content.cloneNode(true));
-  listing.classList.add('codebox');
-  listing.prepend(header);
-}
-
-/* Highlight code locally. Keep a span per line for field matching and line numbers. */
-for (const code of document.querySelectorAll('pre code')) {
-  const language = code.dataset.lang || code.className.replace('language-', '');
-  const grammar = Prism.languages[language];
-  const text = code.textContent.trimEnd();
-  if (code.closest('.panes, .examples')) {
-    code.replaceChildren();
-    for (const [index, line] of text.split('\n').entries()) {
-      if (index) code.append('\n');
-      const span = document.createElement('span');
-      span.className = 'line';
-      if (grammar) span.innerHTML = Prism.highlight(line, grammar, language);
-      else span.textContent = line;
-      code.append(span);
-    }
-  } else if (grammar) {
-    code.innerHTML = Prism.highlight(text, grammar, language);
-  }
-}
-
 document.querySelectorAll('.copy-btn').forEach(button => {
   const label = button.querySelector('span');
   const original = label.textContent;
   let timeout;
   button.addEventListener('click', async () => {
-    const source = button.closest('.artifact-line, .codebox, .examples, .sample');
+    const source = button.closest('.artifact-line, .listingblock, .examples, .sample');
     const active = source.querySelector('[data-api]:not([hidden]), [data-options]:not([hidden])');
     const code = (active || source).querySelector('code');
     clearTimeout(timeout);

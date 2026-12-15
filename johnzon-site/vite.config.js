@@ -18,10 +18,12 @@
 */
 import { globSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { highlight } from './highlight.js';
 
 const pages = globSync('**/*.html', { exclude: ['node_modules/**', 'public/**'] });
 
 export default defineConfig({
+  plugins: [{ name: 'johnzon-highlight', transformIndexHtml: highlight }],
   build: {
     modulePreload: false,
     rolldownOptions: {

@@ -46,9 +46,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="site-nav container" aria-label="Main">
-    <a class="brand" href="{{root}}/">
-      <img src="/img/asf.svg" width="1000" height="525" alt="The ASF — Apache Johnzon home">
-    </a>
+    <a class="brand" href="{{root}}/" aria-label="The ASF — Apache Johnzon home"></a>
     <ul class="nav-links">
       {{#each navigation}}
       <li><a href="{{../root}}/{{uri}}"{{#if current}} aria-current="{{current}}"{{/if}}>{{title}}</a></li>

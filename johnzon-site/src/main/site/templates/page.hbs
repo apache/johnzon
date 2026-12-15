@@ -47,7 +47,9 @@
     {{/if}}
   </div>
 {{/if}}
-<template id="copy-control">{{> copy}}</template>
+<template id="listing-header">
+  <div class="code-head"><span></span>{{> copy}}</div>
+</template>
 <article class="{{#if docs}}guide{{else}}page-single container{{/if}}">
   <header class="prose">
     <h1>{{heading}}</h1>
