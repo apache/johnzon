@@ -1,0 +1,222 @@
+= Mapper
+:description: Map Java fields to JSON keys and write custom converters with Johnzon Mapper.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+Use `MapperBuilder` when you need control over how Johnzon reads and writes
+Java properties. The mapper works with any JSON-P implementation. For the
+standard Jakarta binding API, see link:{root}/docs/jsonb/[JSON-B].
+
+[source,java]
+----
+public class Book {
+    public String title;
+    public int year;
+}
+----
+
+[source,java]
+----
+String input = "{\"title\":\"Dune\",\"year\":1965}";
+try (Mapper mapper = new MapperBuilder().build()) {
+    Book book = mapper.readObject(input, Book.class);
+    System.out.println(mapper.writeObjectAsString(book));
+}
+----
+
+For stream-based I/O, pass the streams directly to the mapper.
+
+[source,java]
+----
+try (Mapper mapper = new MapperBuilder().build()) {
+    Book book = mapper.readObject(inputStream, Book.class);
+    mapper.writeObject(book, outputStream);
+}
+----
+
+With the values above, the JSON object has two properties.
+
+[source,json]
+----
+{"title":"Dune","year":1965}
+----
+
+Configure the mapper once with `MapperBuilder`, or annotate individual properties.
+
+[#numeric-limits]
+== Numeric limits
+
+`MapperBuilder.setMaxBigDecimalScale(int)` controls the absolute scale limit.
+In the development branch, `MapperBuilder.setMaxNumberLength(int)` limits
+numeric text read by the default reader and the built-in `BigInteger` and
+`BigDecimal` string adapters. The default is 1000 characters unless set via
+`org.apache.johnzon.max-number-length`. Configure supplied reader factories
+and custom converters separately. Quoted numbers must also fit the reader's
+string length limit.
+
+[#annotations]
+== Annotations
+
+Use annotations to skip a property, change its JSON name, convert a value
+or collect keys that have no matching Java property.
+
+[#johnzonignore]
+=== @JohnzonIgnore
+
+Apply `@JohnzonIgnore` to omit a property. Set `minVersion` to include it
+starting with a particular mapper version. Here, versions 1 and 2 omit
+`edition`, and version 3 includes it.
+
+[source,java]
+----
+public class Book {
+    public String title;
+
+    @JohnzonIgnore
+    public String internalNote;
+
+    @JohnzonIgnore(minVersion = 3)
+    public int edition;
+}
+----
+
+[#johnzonconverter]
+=== @JohnzonConverter
+
+Use `@JohnzonConverter` to override the default mapping for a property.
+Choose the converter by the JSON representation you need.
+
+- `Converter` converts a Java value to a string and back.
+- `Adapter` converts between two types, including types other than strings.
+- `ObjectConverter.Reader` reads a JSON structure into a Java object.
+- `ObjectConverter.Writer` writes a Java object as JSON.
+- `ObjectConverter.Codec` combines a reader and a writer.
+
+Use a reader, writer or codec when the conversion changes the structure of the JSON.
+For a single string value, this converter reads and writes dates in ISO format.
+
+[source,java]
+----
+public class LocalDateConverter implements Converter<LocalDate> {
+    @Override
+    public String toString(final LocalDate instance) {
+        return instance.toString();
+    }
+
+    @Override
+    public LocalDate fromString(final String text) {
+        return LocalDate.parse(text);
+    }
+}
+----
+
+Register the converter on `MapperBuilder` to use it throughout the application,
+or annotate one field.
+
+[source,java]
+----
+public class Book {
+    @JohnzonConverter(LocalDateConverter.class)
+    public LocalDate published;
+}
+----
+
+[#mapping-javalangclass]
+==== Mapping java.lang.Class
+
+By default, the mapper rejects class names from JSON. Register
+`ClassConverter` explicitly to allow specific classes. Its first argument lists
+exact names and the second lists permitted prefixes. Both lists are empty by default. This example allows only
+`com.company.handler.Default`. Johnzon 2.2.0 still supports `addConverter`
+for existing converters, though it marks the method as deprecated.
+
+[source,java]
+----
+try (Mapper mapper = new MapperBuilder()
+    .addConverter(Class.class, new ClassConverter(
+        List.of("com.company.handler.Default"), List.of()))
+    .build()) {
+    // Read documents with this mapper.
+}
+----
+
+[#johnzonproperty]
+=== @JohnzonProperty
+
+Use `@JohnzonProperty` when the JSON key differs from the Java name.
+
+[source,java]
+----
+public class Book {
+    @JohnzonProperty("publication-date")
+    public LocalDate publicationDate;
+}
+----
+
+[#johnzonany]
+=== @JohnzonAny
+
+Use `@JohnzonAny` to collect unknown keys as you read a document and write
+them back alongside the named properties. Mark the backing map with
+`@JohnzonIgnore` to avoid writing it twice.
+
+[source,java]
+----
+public class Author {
+    private String name;
+
+    @JohnzonIgnore
+    private Map<String, Object> unknownFields = new TreeMap<String, Object>();
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(final String name) {
+        this.name = name;
+    }
+
+    @JohnzonAny
+    public Map<String, Object> getAny() {
+        return unknownFields;
+    }
+
+    @JohnzonAny
+    public void handle(final String key, final Object val) {
+        this.unknownFields.put(key, val);
+    }
+}
+----
+
+[#access-modes]
+== Access modes
+
+Call `MapperBuilder.setAccessModeName()` to choose which members the mapper uses.
+
+[cols="1,3",options="header"]
+|===
+|Mode |Members
+| `both` (default) | Fields and JavaBean accessors.
+| `field` | Fields only.
+| `method` | Getters and setters. The mapper can populate a collection returned by a getter.
+| `strict-method` | Getters for serialization and setters for deserialization, including collections.
+|===
+
+For a custom strategy, pass an `AccessMode` to `MapperBuilder.setAccessMode()`.

@@ -31,7 +31,6 @@
   <properties>
     <tomcat.version>10.1.19</tomcat.version>
     <tomee.version>9.0.0</tomee.version>
-    <staging.directory>${project.parent.reporting.outputDirectory}</staging.directory>
   </properties>
 
   <dependencies>
@@ -161,28 +160,6 @@
             <Automatic-Module-Name>org.apache.johnzon.websocket</Automatic-Module-Name>
           </instructions>
         </configuration>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-enforcer-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>enforce-versions</id>
-            <goals>
-              <goal>enforce</goal>
-            </goals>
-            <configuration>
-              <rules>
-                <requireMavenVersion>
-                  <version>[3.1,)</version>
-                </requireMavenVersion>
-                <requireJavaVersion>
-                  <version>[1.7,)</version>
-                </requireJavaVersion>
-              </rules>
-            </configuration>
-          </execution>
-        </executions>
       </plugin>
     </plugins>
   </build>

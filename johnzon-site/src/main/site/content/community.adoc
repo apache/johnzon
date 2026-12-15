@@ -1,0 +1,87 @@
+= Community
+:description: Mailing lists, issue tracker and source code for Apache Johnzon.
+
+////
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+////
+
+Apache Johnzon is a top-level project of the Apache Software Foundation.
+
+[#ask-a-question]
+== Ask a question
+
+Email mailto:dev@johnzon.apache.org[dev@johnzon.apache.org] for help with
+Johnzon or to discuss a change. Include the Johnzon and Java versions you use
+and a short example if you can.
+
+[#mailing-lists]
+== Mailing lists
+
+[cols="4*",options="header"]
+|===
+| List | What you’ll receive | Membership | Archive
+| mailto:dev@johnzon.apache.org[dev] | Questions, proposals and releases | mailto:dev-subscribe@johnzon.apache.org[Subscribe] · mailto:dev-unsubscribe@johnzon.apache.org[Unsubscribe] | link:https://lists.apache.org/list.html?dev%40johnzon.apache.org[Read discussions]
+| mailto:commits@johnzon.apache.org[commits] | Commit notifications | mailto:commits-subscribe@johnzon.apache.org[Subscribe] · mailto:commits-unsubscribe@johnzon.apache.org[Unsubscribe] | link:https://lists.apache.org/list.html?commits%40johnzon.apache.org[Browse commits]
+|===
+
+[#issues]
+== Issues
+
+File bugs and feature requests in https://issues.apache.org/jira/browse/JOHNZON[Johnzon’s Jira project].
+For bugs, include the steps to reproduce the problem and the result you expected.
+
+link:{root}/security/[Report potential vulnerabilities privately] before posting to Jira,
+GitHub or a public mailing list.
+
+[#source-code]
+== Source code
+
+Clone the https://github.com/apache/johnzon[GitHub repository] and build it with Maven.
+
+[source,console]
+----
+git clone https://github.com/apache/johnzon.git
+cd johnzon
+mvn clean install
+----
+
+Submit changes as a pull request on GitHub. You can also browse the
+https://github.com/apache/johnzon/commits[commit history],
+https://gitbox.apache.org/repos/asf?p=johnzon.git[ASF Git repository]
+and link:{javadoc}[Javadoc].
+
+https://www.apache.org/foundation/how-it-works.html[How the ASF works] explains how
+Apache projects make decisions and elect committers.
+
+You can also clone from ASF GitBox over HTTPS.
+
+[source,console]
+----
+git clone https://gitbox.apache.org/repos/asf/johnzon.git
+----
+
+Anyone can clone the repository. Committers can push using their ASF credentials.
+See the https://git-scm.com/documentation[Git documentation] for clone options
+and proxy configuration behind a firewall.
+
+[#project-information]
+== Project information
+
+Browse the link:{root}/reports/[archived Maven reports] for dependency lists,
+test results and the changelog. Read the link:{root}/privacy-policy/[privacy policy]
+for information about this website.

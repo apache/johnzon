@@ -1,0 +1,67 @@
+{{!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+--}}
+{{#if docs}}
+<div class="docs-grid container">
+  <div class="docs-sidebar">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav-root">Documentation</p>
+      {{> guides}}
+    </nav>
+    {{#if sections}}
+    <nav class="section-links" aria-label="On this page">
+      <strong>On this page</strong>
+      {{> sections}}
+    </nav>
+    {{/if}}
+  </div>
+  <div class="guide-tools">
+    <a href="{{root}}/docs/">{{> icon name="guide"}} Documentation</a>
+    {{#if sections}}
+    <button class="outline-open" aria-controls="page-outline" aria-haspopup="dialog">{{> icon name="list"}} On this page</button>
+    <dialog class="site-menu" id="page-outline" aria-label="On this page">
+      <div class="menu-head">
+        <span>{{heading}}</span>
+        <button aria-label="Close outline" autofocus>{{> icon name="close"}}</button>
+      </div>
+      <nav class="menu-outline" aria-label="On this page">
+        <strong>On this page</strong>
+        {{> sections}}
+      </nav>
+    </dialog>
+    {{/if}}
+  </div>
+{{/if}}
+<template id="copy-control">{{> copy}}</template>
+<article class="{{#if docs}}guide{{else}}page-single container{{/if}}">
+  <header class="prose">
+    <h1>{{heading}}</h1>
+    {{#if artifact}}
+      <p class="artifact-line"><code>org.apache.johnzon:{{artifact}}:{{release}}</code> {{> copy dependency=maven}}</p>
+    {{/if}}
+  </header>
+  <div class="prose">
+    {{{body}}}
+    {{#if next}}
+      <p class="next-link"><a href="{{root}}/{{next.uri}}">{{next.title}} {{> icon name="arrow"}}</a></p>
+    {{/if}}
+  </div>
+</article>
+{{#if docs}}
+</div>
+{{/if}}
