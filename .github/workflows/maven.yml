@@ -20,12 +20,12 @@ jobs:
         dist: [ 'zulu' ]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up JDK ${{ matrix.jdk }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: ${{ matrix.jdk }}
           distribution: ${{ matrix.dist }}
