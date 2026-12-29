@@ -53,6 +53,8 @@ import org.osgi.annotation.versioning.ProviderType;
 
 @ProviderType
 public abstract class JsonProvider {
+    public static final String JSONP_PROVIDER_FACTORY = "jakarta.json.provider";
+
     private static final class Holder {
         private static final JsonProvider DEFAULT = new org.apache.johnzon.core.JsonProviderImpl();
     }
