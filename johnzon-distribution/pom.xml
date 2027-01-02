@@ -217,6 +217,20 @@
         </executions>
       </plugin>
       <plugin>
+        <groupId>net.nicoulaj.maven.plugins</groupId>
+        <artifactId>checksum-maven-plugin</artifactId>
+        <version>${version.checksum-maven-plugin}</version>
+        <executions>
+          <execution>
+            <!-- defined in the apache-release profile of the apache parent, which only covers source-release -->
+            <id>source-release-checksum</id>
+            <configuration>
+              <includeClassifiers>source-release,bin,src</includeClassifiers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-site-plugin</artifactId>
         <configuration>
